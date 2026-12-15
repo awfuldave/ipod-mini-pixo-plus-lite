@@ -40,8 +40,9 @@ np_layout_reload_hook:
 
 #ifdef DISPLAY_OPTS_WITH_MENU_SCROLL
 /* Hook 3: ScrollingTextView::draw entry (0x05948C, orig: push {r4-r9, lr}).
- * When Menu Scroll == Off (mode 4) and [this, #0xE4] == 1250 (menu profile),
- * tail-branches directly to stock TextView::draw (0x059798) for static '...' truncation.
+ * When Text Speed == Off (mode 4) and [this, #0xE4] == 1250 (menu profile) or
+ * 5000 (Now Playing profile), tail-branches directly to stock TextView::draw
+ * (0x059798) for static '...' truncation.
  */
     .global menu_scroll_draw_hook
     .type menu_scroll_draw_hook, %function
@@ -56,6 +57,8 @@ menu_scroll_draw_hook:
     ldr     r12, [r0, #0xE4]
     ldr     r1, =1250
     cmp     r12, r1
+    ldrne   r1, =5000
+    cmpne   r12, r1
     pop     {r1}
     ldreq   pc, =FW_A_00059798
 .Lms_draw_normal:
@@ -65,8 +68,9 @@ menu_scroll_draw_hook:
     .size menu_scroll_draw_hook, .-menu_scroll_draw_hook
 
 /* Hook 4: ScrollingTextView::schedule_timer (0x0CB914, orig: mov r0, r5).
- * Passes Now Playing (dwell == 5000) untouched to 0x000CB918; routes menu rows
- * (dwell == 1250) through display_opts_sched_menu(this, is_pause) and exits at 0x000CB96C.
+ * Routes menu rows (dwell == 1250) and Now Playing lines (dwell == 5000) through
+ * display_opts_sched_menu(this, is_pause) and exits at 0x000CB96C; any other
+ * dwell profile passes untouched to 0x000CB918.
  */
     .global menu_scroll_sched_hook
     .type menu_scroll_sched_hook, %function
@@ -74,6 +78,8 @@ menu_scroll_sched_hook:
     ldr     r12, [r4, #0xE4]
     ldr     r0, =1250
     cmp     r12, r0
+    ldrne   r0, =5000
+    cmpne   r12, r0
     movne   r0, r5
     ldrne   pc, =FW_A_000CB918
     mov     r0, r4
@@ -94,11 +100,7 @@ display_opts_prefs_load_hook:
     mov     r0, r4
     bl      display_opts_sync_prefs
     pop     {r0-r3, r12, lr}
-#if defined(DISPLAY_OPTS_NEXT_PREFS_BT_ACC)
-    b       bt_acc_prefs_load_hook
-#elif defined(DISPLAY_OPTS_NEXT_PREFS_IEM_AUDIO)
-    b       iem_audio_prefs_load_hook
-#elif defined(DISPLAY_OPTS_NEXT_PREFS_HW_TONE)
+#if   defined(DISPLAY_OPTS_NEXT_PREFS_HW_TONE)
     b       hw_tone_prefs_load_hook
 #else
     mov     r0, #1
@@ -115,14 +117,15 @@ display_opts_prefs_load_hook:
 display_opts_prefs_reset_hook:
     mov     r12, #0
     strb    r12, [r4, #0xB1A]
+#ifdef DISPLAY_OPTS_WITH_COMPILATIONS
+    strb    r12, [r4, #0xB31]       /* prefs[0xB39]: Compilations back to On */
+    strb    r12, [r4, #0xB32]       /* prefs[0xB3A..0xB3B]: every Music menu item shown */
+    strb    r12, [r4, #0xB33]
+#endif
     push    {r0-r3, r12, lr}
     bl      display_opts_reset_prefs
     pop     {r0-r3, r12, lr}
-#if defined(DISPLAY_OPTS_NEXT_PREFS_BT_ACC)
-    b       bt_acc_prefs_reset_hook
-#elif defined(DISPLAY_OPTS_NEXT_PREFS_IEM_AUDIO)
-    b       iem_audio_prefs_reset_hook
-#elif defined(DISPLAY_OPTS_NEXT_PREFS_HW_TONE)
+#if   defined(DISPLAY_OPTS_NEXT_PREFS_HW_TONE)
     b       hw_tone_prefs_reset_hook
 #else
     pop     {r3, r4, r5, pc}
@@ -166,11 +169,7 @@ display_opts_settings_get_hook:
     ldreq   pc, =FW_A_000709DC
     ldr     pc, =FW_A_00070A28
 .Ldo_sget_next:
-#if defined(DISPLAY_OPTS_NEXT_BT_ACC)
-    b       bt_acc_settings_get_hook
-#elif defined(DISPLAY_OPTS_NEXT_IEM_AUDIO)
-    b       iem_audio_settings_get_hook
-#elif defined(DISPLAY_OPTS_NEXT_ARTIST_CHRONO)
+#if   defined(DISPLAY_OPTS_NEXT_ARTIST_CHRONO)
     b       artist_chrono_settings_get_hook
 #elif defined(DISPLAY_OPTS_NEXT_HW_TONE)
     b       hw_tone_settings_get_hook
@@ -178,12 +177,6 @@ display_opts_settings_get_hook:
     b       jack_resume_settings_get_hook
 #elif defined(DISPLAY_OPTS_NEXT_HEADER_BATTERY)
     b       header_battery_settings_get_hook
-#elif defined(DISPLAY_OPTS_NEXT_SKIP_GUARD)
-    b       skip_guard_get_hook
-#elif defined(DISPLAY_OPTS_NEXT_MEDIA_ACTIONS)
-    b       repeat_one_get_hook
-#elif defined(DISPLAY_OPTS_NEXT_ALARM_LIGHT)
-    b       alarm_get_hook
 #else
     mov     r0, #0
     ldr     pc, =FW_A_00070A34
@@ -222,11 +215,7 @@ display_opts_settings_set_hook:
     pop     {r0-r3, r12, lr}
     ldr     pc, =FW_A_000C5EAC
 .Ldo_sset_next:
-#if defined(DISPLAY_OPTS_NEXT_BT_ACC)
-    b       bt_acc_settings_set_hook
-#elif defined(DISPLAY_OPTS_NEXT_IEM_AUDIO)
-    b       iem_audio_settings_set_hook
-#elif defined(DISPLAY_OPTS_NEXT_ARTIST_CHRONO)
+#if   defined(DISPLAY_OPTS_NEXT_ARTIST_CHRONO)
     b       artist_chrono_settings_set_hook
 #elif defined(DISPLAY_OPTS_NEXT_HW_TONE)
     b       hw_tone_settings_set_hook
@@ -234,12 +223,6 @@ display_opts_settings_set_hook:
     b       jack_resume_settings_set_hook
 #elif defined(DISPLAY_OPTS_NEXT_HEADER_BATTERY)
     b       header_battery_settings_set_hook
-#elif defined(DISPLAY_OPTS_NEXT_SKIP_GUARD)
-    b       skip_guard_set_hook
-#elif defined(DISPLAY_OPTS_NEXT_MEDIA_ACTIONS)
-    b       repeat_one_set_hook
-#elif defined(DISPLAY_OPTS_NEXT_ALARM_LIGHT)
-    b       alarm_set_hook
 #else
     mov     r8, #0
     ldr     pc, =FW_A_000C5EAC

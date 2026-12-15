@@ -8385,7 +8385,7 @@ class ARMv4TEmu:
                 l_bit = (insn >> 20) & 1
                 rn = (insn >> 16) & 0xF
                 rlist = insn & 0xFFFF
-                count = rlist.bit_count()
+                count = bin(rlist).count("1")
                 base = self.regs[rn]
                 start_addr = (
                     (base + 4 if p_bit else base)

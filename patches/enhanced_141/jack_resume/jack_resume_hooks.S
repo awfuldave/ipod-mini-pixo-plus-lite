@@ -66,7 +66,7 @@ jack_resume_stop_hook:
 .global jack_resume_settings_get_hook
 .type jack_resume_settings_get_hook, %function
 jack_resume_settings_get_hook:
-    ldr r12, =0x000061D4
+    ldr r12, =0x000061DC
     cmp r2, r12
     bne .Ljr_sget_next
     ldr r12, [r5, #0x58]
@@ -81,10 +81,10 @@ jack_resume_settings_get_hook:
     movcs r11, #0
 .Ljr_sget_map:
     cmp r11, #0
-    ldreq r11, =0x000061D5
+    ldreq r11, =0x000061DD
     beq .Ljr_sget_tag
     cmp r11, #1
-    ldreq r11, =0x000061D6
+    ldreq r11, =0x000061DE
     ldrne r11, =0x000027A2
 .Ljr_sget_tag:
     ldr r12, =0x70724944
@@ -97,12 +97,6 @@ jack_resume_settings_get_hook:
 .Ljr_sget_next:
 #if defined(JACK_RESUME_NEXT_HEADER_BATTERY)
     b header_battery_settings_get_hook
-#elif defined(JACK_RESUME_NEXT_SKIP_GUARD)
-    b skip_guard_get_hook
-#elif defined(JACK_RESUME_NEXT_MEDIA_ACTIONS)
-    b repeat_one_get_hook
-#elif defined(JACK_RESUME_NEXT_ALARM_LIGHT)
-    b alarm_get_hook
 #else
     mov r0, #0
     ldr pc, =FW_A_00070A34
@@ -115,7 +109,7 @@ jack_resume_settings_get_hook:
 .global jack_resume_settings_set_hook
 .type jack_resume_settings_set_hook, %function
 jack_resume_settings_set_hook:
-    ldr r12, =0x000061D4
+    ldr r12, =0x000061DC
     cmp r6, r12
     bne .Ljr_sset_next
     push {r0-r3, r12, lr}
@@ -128,12 +122,6 @@ jack_resume_settings_set_hook:
 .Ljr_sset_next:
 #if defined(JACK_RESUME_NEXT_HEADER_BATTERY)
     b header_battery_settings_set_hook
-#elif defined(JACK_RESUME_NEXT_SKIP_GUARD)
-    b skip_guard_set_hook
-#elif defined(JACK_RESUME_NEXT_MEDIA_ACTIONS)
-    b repeat_one_set_hook
-#elif defined(JACK_RESUME_NEXT_ALARM_LIGHT)
-    b alarm_set_hook
 #else
     mov r8, #0
     ldr pc, =FW_A_000C5EAC

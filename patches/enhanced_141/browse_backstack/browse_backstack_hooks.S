@@ -29,6 +29,12 @@ bb_pop_post_trampoline:
 bb_query_clear_all_trampoline:
     push    {r0, r1, r2, r3, r12, lr}
     bl      bb_reset_all
+#ifdef BB_WITH_SCREEN_LOCK
+    bl      screen_lock_on_disk_mode
+#endif
+#ifdef BB_WITH_SEARCH
+    bl      search_on_disk_mode
+#endif
     pop     {r0, r1, r2, r3, r12, lr}
     push    {r3, r4, r5, r6, r7, lr}
     b       FW_A_000CC98C

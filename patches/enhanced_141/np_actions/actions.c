@@ -68,7 +68,15 @@ static int browse(u8 *ui, int operation, int album) {
     return 1;
 }
 
+#ifdef FEATURE_COMPILATIONS
+extern int compilations_script(u8 *ui, int op);
+#endif
+
 int actions_artist(u8 *ui, int row) {
+#ifdef FEATURE_COMPILATIONS
+    if (row == -4 || row == -5 || (row <= -16 && row >= -49))
+        return compilations_script(ui, row);
+#endif
     if (row == -2 || row == -3)
         return browse(ui, row, 0);
     return CALL(FW_A_000BEAFC, int (*)(u8 *, int))(ui, row);

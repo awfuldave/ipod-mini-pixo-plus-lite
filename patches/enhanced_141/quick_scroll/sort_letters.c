@@ -131,6 +131,19 @@ u32 letters_track_group(const u16 *name, u32 length, const u8 *track, u32 select
     if (selector == 6) group = track[0xfd];
     else if (selector == 7) group = track[0xfc];
     else if (selector == 24) group = track[0xfe];
+    if (!group && selector == 7 && WORD(track, 0x2c)) {
+        /* Stock keeps an article-moved copy of the artist ("Femme, La") at
+         * track+0x2c and its getter 0x74CC4 hands that to the index builder.
+         * The list itself follows the host's order, which files the artist
+         * under its real first letter, so read the real name (0x74B28). */
+        const u16 *raw = 0;
+        u32 raw_length = 0;
+        FN(0x00074B28, void (*)(const u8 *, const u16 **, u32 *))(track, &raw, &raw_length);
+        if (raw && raw_length) {
+            name = raw;
+            length = raw_length;
+        }
+    }
     if (!group) group = letters_first_group((const u8 *)name, length * 2, 1, 0);
     return group ? group : '#';
 }

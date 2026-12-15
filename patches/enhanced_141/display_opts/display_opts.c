@@ -2,7 +2,8 @@
  *
  * Persists in prefs[0xB22] (0x00 default, unused 2B struct pad in 0x0B3C payload):
  *   bit 0:    Now Playing Layout (0 = 3 Lines [Title/Artist/Album], 1 = 2 Lines [Stock])
- *   bits 1..3: Menu Scroll Speed (0 = Normal, 1 = Slow, 2 = Fast, 3 = Faster, 4 = Off)
+ *   bits 1..3: Text Speed (0 = Normal, 1 = Slow, 2 = Fast, 3 = Faster, 4 = Off)
+ *              Applies to menu rows (dwell 1250) and Now Playing lines (dwell 5000).
  *
  * Live view state & COP/CPU visibility: g_display_opts lives in uncached 0x1452xxxx .bss
  * (4 B .bss, 0 B .data).
@@ -40,7 +41,7 @@ static u32 sanitize_display_opts(u32 raw) {
     u32 two = raw & 1u;
     u32 mode = (raw >> 1) & 7u;
     if (mode > 4u) mode = 0u;
-    return two | (mode << 1);
+    return two | (mode << 1) | (raw & 0xF0u);
 }
 
 static void notify_settings_prop(u8 *settings, u32 prop) {
@@ -58,7 +59,12 @@ static const u16 k_scroll_str_ids[5] = {
     STOCK_STR_OFF,
 };
 
-/* {tick_ms, step_px, init_dwell_ms, mid_dwell_ms} for modes 0..3 */
+/* {tick_ms, step_px, init_dwell_ms, mid_dwell_ms} for modes 0..3.
+ * Now Playing lines use the same tick/step with a 4x initial dwell and a 2.5x
+ * mid dwell: Normal 5000/2100, Slow 5000/1500, Fast 3000/1000, Faster 1800/525 ms.
+ * Slow (140 ms / 4 px / 5000 ms / 1500 ms) is exactly the stock Now Playing profile.
+ */
+#define SCROLL_DWELL_NOW_PLAYING 5000u
 static const u16 k_scroll_cfg[4][4] = {
     { 140u, 8u, 1250u, 840u },
     { 140u, 4u, 1250u, 600u },
@@ -78,9 +84,14 @@ void display_opts_sched_menu(u8 *view, u32 is_pause) {
     }
     WORD(view, 0xE8u) = (u32)k_scroll_cfg[mode][1];
     if (is_pause == 1u) {
-        ms = (WORD(view, 0xECu) == 0u)
-            ? (u32)k_scroll_cfg[mode][2]
-            : (u32)k_scroll_cfg[mode][3];
+        u32 now_playing = (WORD(view, 0xE4u) == SCROLL_DWELL_NOW_PLAYING);
+        if (WORD(view, 0xECu) == 0u) {
+            ms = (u32)k_scroll_cfg[mode][2];
+            if (now_playing) ms <<= 2;
+        } else {
+            ms = (u32)k_scroll_cfg[mode][3];
+            if (now_playing) ms = (ms * 5u) >> 1;
+        }
         view[0x124u] = 1u;
     } else {
         ms = (u32)k_scroll_cfg[mode][0];
@@ -253,7 +264,7 @@ int display_opts_set(u8 *settings, u32 tag, u32 prop_id, const u16 *val_ptr) {
             two = 1u;
         else
             return 0;
-        new_raw = (clean & ~1u) | two;
+        new_raw = (clean & ~0x01u) | (two & 1u);
         if (new_raw != old_raw) {
             prefs[PREFS_DO_OFF] = (u8)new_raw;
             g_display_opts = new_raw;
@@ -283,7 +294,7 @@ int display_opts_set(u8 *settings, u32 tag, u32 prop_id, const u16 *val_ptr) {
             }
             if (!found) return 0;
         }
-        new_raw = (clean & 1u) | (mode << 1);
+        new_raw = (clean & ~0x0Eu) | (mode << 1);
         if (new_raw != old_raw) {
             prefs[PREFS_DO_OFF] = (u8)new_raw;
             g_display_opts = new_raw;

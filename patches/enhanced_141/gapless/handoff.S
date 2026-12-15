@@ -31,7 +31,9 @@
 .equ RETIRED_HEAD, 68            /* UI task exclusively owns this linked list */
 .equ HARDWARE_TX, 72             /* physical FIFO owned by the outgoing track */
 .equ DRIVER, 76                  /* A's primary output adapter */
-.equ HANDOFF_BYTES, 80
+.equ HANDOFF_SRC, 80             /* outgoing request superseded by the last gapless dispatch */
+.equ HANDOFF_SRC_CK, 84          /* its unique 0x2cc cookie (guards allocator address reuse) */
+.equ HANDOFF_BYTES, 88
 
 /* BL at 0x0A20F8, in the extended music request constructor. */
 .global gapless_stage_successor
@@ -154,9 +156,6 @@ gapless_drain_at_eof:
     bics r1, r1, #0x80000000
     moveq r1, #1
     str r2, [r12, #WAKE_COOKIE]
-    ldr r3, =FW_USEC_TIMER
-    ldr r3, [r3]
-    str r3, [r12, #EOF_TICK]
 .Lhold:
     ldr r2, [r8, #0x940]
     cmp r2, #0
@@ -191,7 +190,10 @@ gapless_drain_at_eof:
     cmp r0, #0
     pop {r0-r3, r12, lr}
     beq 2f
-6:  ldr r1, [r4, #0xe40]
+6:  ldr r1, =FW_USEC_TIMER
+    ldr r1, [r1]
+    str r1, [r12, #EOF_TICK]
+    ldr r1, [r4, #0xe40]
     str r1, [r12, #RATE]
     ldrb r1, [r4, #0xe48]
     ldrb r2, [r4, #0xe49]
@@ -775,8 +777,11 @@ gapless_monitor_request:
     cmp r0, r9
     bne .Lmonitor_invalidate
     ldrh r0, [r9, #0xdc]
-    cmp r0, #0
+    cmp r0, #0                  /* Repeat Off=0 and Repeat All=1 have successors. */
+    beq .Lmonitor_repeat_ok
+    cmp r0, #1                  /* Repeat One=2 remains a stock-drain transition. */
     bne .Lmonitor_invalidate
+.Lmonitor_repeat_ok:
     ldrb r0, [r9, #0xe4]
     tst r0, #1
     ldrbeq r0, [r9, #0xe5]
@@ -798,7 +803,17 @@ gapless_monitor_request:
     blt .Lmonitor_invalidate
     add r3, r0, #1
     cmp r3, r11
-    bhs .Lmonitor_invalidate
+    blo .Lmonitor_have_next_index
+    cmp r11, #2             /* Empty or 1-track queue: self-repeat uses stock drain. */
+    blo .Lmonitor_invalidate
+    ldrb r0, [r9, #0xe4]
+    tst r0, #5              /* Bit 0: Shuffle reshuffles at wrap (0x0C996C); Bit 2: 0x6DDB8 no-wrap. */
+    bne .Lmonitor_invalidate
+    ldrh r0, [r9, #0xdc]
+    cmp r0, #1              /* Repeat All wraps the final item to row zero. */
+    bne .Lmonitor_invalidate
+    mov r3, #0
+.Lmonitor_have_next_index:
     mov r0, r9
     mov r1, #39
     mov r2, #0
@@ -851,6 +866,8 @@ gapless_monitor_request:
     cmp r2, #0
     bne .Lmonitor_return
     str r8, [r7, #DISPATCHING]
+    str r4, [r7, #HANDOFF_SRC]
+    str r8, [r7, #HANDOFF_SRC_CK]
     pop {r0-r3, r7-r11, lr}
     ldr pc, =gapless_fw_base+FW_EARLY_WAKE
 .Lmonitor_publish:
@@ -872,10 +889,102 @@ gapless_monitor_request:
     bl gapless_restore_monitor_period
     pop {r0-r3, r12, lr}
 .Lmonitor_return:
+    /* Fix B2: mask stale [0x1039030C]==2 (ENGINE_STOPPED) while gapless handoff
+     * is actively in-flight for this playing request within GAPLESS_EOF_TIMEOUT_US.
+     */
+    ldr r0, [r7, #LAST_REQUEST]
+    cmp r0, r4
+    bne .Lmonitor_stock
+    ldr r0, [r7, #PHASE]
+    cmp r0, #0
+    beq .Lmonitor_stock
+    ldr r0, [r4, #0x2cc]
+    cmp r0, #0
+    beq .Lmonitor_stock
+    ldr r1, [r7, #PUBLISHED]
+    cmp r0, r1
+    bne .Lmonitor_stock
+    ldrb r0, [r4, #0x2b6]
+    cmp r0, #1
+    bne .Lmonitor_stock
+    add r1, r5, #0x2000
+    ldr r0, [r1, #0x768]
+    cmp r0, #1
+    bne .Lmonitor_stock
+    ldr r0, =FW_USEC_TIMER
+    ldr r0, [r0]
+    ldr r1, [r7, #EOF_TICK]
+    sub r0, r0, r1
+    ldr r1, =GAPLESS_EOF_TIMEOUT_US
+    cmp r0, r1
+    bhs .Lmonitor_stock
+    pop {r0-r3, r7-r11, lr}
+    mov r0, #1
+    mov r8, #1
+    add r7, r5, #0x2000
+    ldr pc, =gapless_fw_base+FW_MONITOR_PLAYING
+.Lmonitor_stock:
     pop {r0-r3, r7-r11, lr}
     mov r0, r6
     bx lr
 .size gapless_monitor_request, . - gapless_monitor_request
+
+/* Stale-request guard for the stock advance sites 0x08549C / 0x0854DC.
+ * In: r4 = monitored request. Out: r0 = 1 iff r4 is the exact outgoing request
+ * (address + unique 0x2cc cookie) already superseded by a gapless dispatch, and a
+ * newer request is live (LAST_REQUEST != 0 && LAST_REQUEST != r4). Cold boot,
+ * the live successor and any freshly constructed request always return 0.
+ * Clobbers r0-r3 only.
+ */
+.global gapless_advance_is_stale
+.type gapless_advance_is_stale,%function
+gapless_advance_is_stale:
+    ldr r3, =gapless_handoff_state
+    mov r0, #0
+    ldr r1, [r3, #LAST_REQUEST]
+    cmp r1, #0
+    cmpne r1, r4
+    bxeq lr
+    ldr r1, [r3, #HANDOFF_SRC]
+    cmp r1, r4
+    bxne lr
+    ldr r1, [r3, #HANDOFF_SRC_CK]
+    cmp r1, #0
+    bxeq lr
+    ldr r2, [r4, #0x2cc]
+    cmp r1, r2
+    moveq r0, #1
+    bx lr
+.ltorg
+.size gapless_advance_is_stale, . - gapless_advance_is_stale
+
+#if !defined(GAPLESS_WITH_SLEEP_EOT)
+/* BL at 0x08549C (orig bl 0x0A2220): near-end advance, standalone gapless. */
+.global gapless_early_advance_guard
+.type gapless_early_advance_guard,%function
+gapless_early_advance_guard:
+    push {r0, lr}
+    bl gapless_advance_is_stale
+    cmp r0, #0
+    pop {r0, lr}
+    bxne lr
+    ldr pc, =FW_A_000A2220
+.ltorg
+.size gapless_early_advance_guard, . - gapless_early_advance_guard
+
+/* BL at 0x0854DC (orig bl 0x0A2220): drained/EOF advance, standalone gapless. */
+.global gapless_eof_advance_guard
+.type gapless_eof_advance_guard,%function
+gapless_eof_advance_guard:
+    push {r0, lr}
+    bl gapless_advance_is_stale
+    cmp r0, #0
+    pop {r0, lr}
+    bxne lr
+    ldr pc, =FW_A_000A2220
+.ltorg
+.size gapless_eof_advance_guard, . - gapless_eof_advance_guard
+#endif
 
 /* BLNE at 0x0A22BC. */
 .global gapless_defer_old_request

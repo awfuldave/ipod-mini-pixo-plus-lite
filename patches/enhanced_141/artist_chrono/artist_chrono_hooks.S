@@ -158,12 +158,6 @@ artist_chrono_settings_get_hook:
     b jack_resume_settings_get_hook
 #elif defined(ARTIST_CHRONO_NEXT_HEADER_BATTERY)
     b header_battery_settings_get_hook
-#elif defined(ARTIST_CHRONO_NEXT_SKIP_GUARD)
-    b skip_guard_get_hook
-#elif defined(ARTIST_CHRONO_NEXT_MEDIA_ACTIONS)
-    b repeat_one_get_hook
-#elif defined(ARTIST_CHRONO_NEXT_ALARM_LIGHT)
-    b alarm_get_hook
 #else
     mov r0, #0
     ldr pc, =FW_A_00070A34
@@ -195,12 +189,6 @@ artist_chrono_settings_set_hook:
     b jack_resume_settings_set_hook
 #elif defined(ARTIST_CHRONO_NEXT_HEADER_BATTERY)
     b header_battery_settings_set_hook
-#elif defined(ARTIST_CHRONO_NEXT_SKIP_GUARD)
-    b skip_guard_set_hook
-#elif defined(ARTIST_CHRONO_NEXT_MEDIA_ACTIONS)
-    b repeat_one_set_hook
-#elif defined(ARTIST_CHRONO_NEXT_ALARM_LIGHT)
-    b alarm_set_hook
 #else
     mov r8, #0
     ldr pc, =FW_A_000C5EAC
@@ -222,11 +210,7 @@ artist_chrono_wheel_hook:
     cmp r5, #0
     ldr pc, =FW_A_000824F4
 .Lac_wheel_chain:
-#ifdef ARTIST_CHRONO_WHEEL_NEXT_DISCS
-    b discs_fast_wheel_hook
-#else
     b letters_wheel_hook
-#endif
 .size artist_chrono_wheel_hook, .-artist_chrono_wheel_hook
 .ltorg
 #endif

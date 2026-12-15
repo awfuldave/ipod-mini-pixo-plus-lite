@@ -72,8 +72,32 @@ gapless_cached_file_append:
     ldreq   r0, [r0, #0x14]
     ldreq   r2, [r1, #0x18]
     cmpeq   r0, r2
-    addeq   ip, r5, #0x2a8
-    beq     .Lcache_append
+    bne     .Luntimed_cache
+    /* Fix B1: if trch is unpopulated (fresh flush=1 miss during handoff) and
+     * [r4+4] FAT32 path is intact, release temporary [sp] ':0x...' string and
+     * fall back to stock 'FILE' dispatch -> gapless_file_append.
+     */
+    ldrb    r2, [r1, #0x148]        /* trch->complete */
+    cmp     r2, #0
+    bne     .Ltrch_ready
+    ldr     r2, [r1, #0x20]         /* span0 */
+    cmp     r2, #0
+    ldrne   r2, [r2, #0x10]         /* span0->filled */
+    cmpne   r2, #0
+    bne     .Ltrch_ready
+    ldrb    r2, [r4, #4]            /* verify [r4+4] path non-empty */
+    cmp     r2, #0
+    beq     .Ltrch_ready
+    pop     {r0-r2}                 /* restore exact 0x0D4B74 sp (NO add sp, #4!) */
+    mov     r0, sp
+    mov     r1, #0
+    ldr     ip, =FW_STR_RELEASE
+    mov     lr, pc
+    bx      ip
+    ldr     pc, =FW_DISPATCH_FILE_FALLBACK
+.Ltrch_ready:
+    add     ip, r5, #0x2a8
+    b       .Lcache_append
 .Luntimed_cache:
     mov     ip, #0
 .Lcache_append:

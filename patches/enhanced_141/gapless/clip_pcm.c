@@ -9,7 +9,9 @@ void gapless_start_clip(struct clip_cursor *cursor,
     cursor->keep_low = 0;
     cursor->keep_high = 0;
     cursor->enabled = 0;
-    if (timing->delay == 0 || decoder_bias > UINT32_MAX - timing->delay)
+    if (timing->delay == 0 || timing->delay > 0xFFFFu ||
+        timing->padding > 0xFFFFu ||
+        decoder_bias > UINT32_MAX - timing->delay)
         return;
 
     uint32_t delay = timing->delay + decoder_bias;

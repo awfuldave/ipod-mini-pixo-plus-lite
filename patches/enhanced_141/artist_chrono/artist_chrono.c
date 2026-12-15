@@ -34,9 +34,6 @@ typedef unsigned int u32;
 #define FW_QUERY_INVALIDATE_ALBUMS CALL(FW_A_0008C380, void (*)(u8 *))
 #define FW_QUERY_INVALIDATE_SONGS  CALL(FW_A_0008C4FC, void (*)(u8 *))
 
-#ifdef ARTIST_CHRONO_WITH_MEDIA_FILTER
-extern int media_item_is_excluded(u8 *query, u8 *src_pl, u8 *item);
-#endif
 
 #ifdef ARTIST_CHRONO_WITH_LETTERS_SCROLL
 extern void letters_close(void *list, void *s, u32 repaint);
@@ -64,6 +61,9 @@ static u32 artist_chrono_mode(u8 *query) {
     if (WORD(query, 0x40u) != 0u || BYTE(query, 0xAB5u) != 0u)
         return 0u;
     art_len = HALF(query, 0x270u);
+    /* Music -> Compilations uses a sentinel artist filter; keep it alphabetical. */
+    if (art_len == 1u && HALF(query, 0x272u) == 0xFFFFu)
+        return 0u;
     return (art_len != 0u && art_len <= 255u) ? raw : 0u;
 }
 
@@ -133,10 +133,6 @@ void artist_chrono_sort_album_index(u8 *query, u8 *src_pl, u32 *album_ids, u32 c
         u8 *it = FW_ITEM_AT_ALL(src_pl, 6u, 0u, i);
         if (!it || !item_matches_cached(query, it))
             continue;
-#ifdef ARTIST_CHRONO_WITH_MEDIA_FILTER
-        if (media_item_is_excluded(query, src_pl, it))
-            continue;
-#endif
         u8 *trk = (u8 *)WORD(it, 0x20u);
         if (!trk)
             continue;
@@ -351,10 +347,6 @@ static int copy_matching_item_ok(u8 *query, u8 *src_pl, u8 *it) {
     }
     if (!FW_QUERY_ITEM_MATCHES(query, it))
         return 0;
-#ifdef ARTIST_CHRONO_WITH_MEDIA_FILTER
-    if (media_item_is_excluded(query, src_pl, it))
-        return 0;
-#endif
     return 1;
 }
 
@@ -460,10 +452,6 @@ static u8 *artist_chrono_nth_song_locked(u8 *query, u8 *src_pl, u32 filter_flag,
             break;
         if (!FW_QUERY_ITEM_MATCHES(query, it))
             continue;
-#ifdef ARTIST_CHRONO_WITH_MEDIA_FILTER
-        if (media_item_is_excluded(query, src_pl, it))
-            continue;
-#endif
         if (!push_item(&items, &heap_items, &cap, &cnt, total, it)) {
             if (heap_items)
                 FW_DB_FREE(heap_items);

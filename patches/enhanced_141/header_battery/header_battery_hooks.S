@@ -148,7 +148,7 @@ header_battery_settings_get_hook:
     ldr r3, =0x00000B43
     ldrb r11, [r12, r3]
 .Lhb_sget_val:
-    cmp r11, #0
+    tst r11, #1
     ldr r11, =0x000027A2
     subne r11, r11, #1
     ldr r12, =0x70724944
@@ -174,12 +174,8 @@ header_battery_settings_get_hook:
     ldr pc, =FW_A_00070440
 .Lhb_sget_chain:
 #endif
-#if defined(HEADER_BATTERY_NEXT_SKIP_GUARD)
-    b skip_guard_get_hook
-#elif defined(HEADER_BATTERY_NEXT_MEDIA_ACTIONS)
-    b repeat_one_get_hook
-#elif defined(HEADER_BATTERY_NEXT_ALARM_LIGHT)
-    b alarm_get_hook
+#if defined(HEADER_BATTERY_NEXT_COMPILATIONS)
+    b compilations_settings_get_hook
 #else
     mov r0, #0
     ldr pc, =FW_A_00070A34
@@ -205,12 +201,8 @@ header_battery_settings_set_hook:
     pop {r0-r3, r12, lr}
     ldr pc, =FW_A_000C5EAC
 .Lhb_sset_next:
-#if defined(HEADER_BATTERY_NEXT_SKIP_GUARD)
-    b skip_guard_set_hook
-#elif defined(HEADER_BATTERY_NEXT_MEDIA_ACTIONS)
-    b repeat_one_set_hook
-#elif defined(HEADER_BATTERY_NEXT_ALARM_LIGHT)
-    b alarm_set_hook
+#if defined(HEADER_BATTERY_NEXT_COMPILATIONS)
+    b compilations_settings_set_hook
 #else
     mov r8, #0
     ldr pc, =FW_A_000C5EAC

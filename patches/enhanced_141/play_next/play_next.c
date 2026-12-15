@@ -14,6 +14,8 @@ typedef unsigned int u32;
 
 #define PLAY_NEXT_MAX_QUEUE 16384u
 #define PN_CTX_VALID        0x80000000u
+#define UN_OP_SAVE_OTG      ((int)0xFB000001u)
+#define UN_OP_LEAVE         ((int)0xFB000002u)
 
 #ifdef PLAY_NEXT_WITH_GAPLESS
 extern volatile u32 gapless_handoff_state[];
@@ -188,6 +190,7 @@ static u8 *detach_otg_queue(u8 *query, u8 *audio, u8 *otg, u8 *cur_item, u8 **ou
             FW_DESTROY_PLAYLIST(new_q, 0u);
             return 0;
         }
+        BYTE(cloned, 0x1D) = (u8)((BYTE(cloned, 0x1D) & ~0x80u) | (BYTE(it, 0x1D) & 0x80u));
         WORD(cloned, 0x24) = WORD(it, 0x24);
         if (it == cur_item)
             new_cur = cloned;
@@ -260,6 +263,34 @@ static int select_album_preserve_mode(u8 *music_ui, u32 row) {
     BYTE(music_ui, 0x18A5) = saved_mode;
     return rc ? 1 : 0;
 }
+
+#ifdef PLAY_NEXT_WITH_PLAYLIST_ACTIONS
+/* Kind 5: an artist row of Music -> Artists. Selecting the artist and then "All" albums
+ * leaves the query filtered to that artist only, so the album (kind 3) walk below queues
+ * every one of the artist's songs in album / disc / track order.
+ */
+#define FW_SELECT_ARTIST      CALL(FW_A_000BEAFC, int (*)(u8 *, int))
+#define FW_QUERY_ARTIST_COUNT CALL(0x0006E454, u32 (*)(u8 *))
+static int select_artist_preserve_mode(u8 *music_ui, u32 row) {
+    if (!music_ui || row < 1u)
+        return 0;
+    u8 *query = (u8 *)WORD(music_ui, 0x1C);
+    if (!query || (row - 1u) >= FW_QUERY_ARTIST_COUNT(query))
+        return 0;
+    u8 saved_mode = BYTE(music_ui, 0x18A5);
+    int rc = FW_SELECT_ARTIST(music_ui, (int)row);
+    if (rc)
+        rc = FW_SELECT_ALBUM(music_ui, 0);
+    BYTE(music_ui, 0x18A5) = saved_mode;
+    return rc ? 1 : 0;
+}
+#define KIND_IS_GROUP(k) ((k) == 3u || (k) == 5u)
+#define SELECT_GROUP(ui, k, row) \
+    ((k) == 5u ? select_artist_preserve_mode((ui), (row)) : select_album_preserve_mode((ui), (row)))
+#else
+#define KIND_IS_GROUP(k) ((k) == 3u)
+#define SELECT_GROUP(ui, k, row) select_album_preserve_mode((ui), (row))
+#endif
 
 static int album_item_matches(u8 *query, u8 *src_pl, u8 *it) {
     if (!it || (BYTE(it, 0x1D) & 1u) != 0u)
@@ -470,7 +501,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
     if (!audio)
         return 0;
 
-    if (kind == 3u && !select_album_preserve_mode(music_ui, row))
+    if (KIND_IS_GROUP(kind) && !SELECT_GROUP(music_ui, kind, row))
         return 0;
 
 #ifdef PLAY_NEXT_WITH_PLAYLIST_ACTIONS
@@ -496,7 +527,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
     u32 pl_total = 0u;
 #endif
 
-    if (kind == 3u) {
+    if (KIND_IS_GROUP(kind)) {
         album_src_pl = FW_QUERY_CUR_PL(query);
         u8 *alb_root = album_src_pl ? (u8 *)WORD(album_src_pl, 0x24) : 0;
         if (!alb_root) {
@@ -550,7 +581,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
     u8 *queue = (u8 *)WORD(audio, 0x2A4);
     u8 *cur_item = (u8 *)WORD(audio, 0x2A8);
 
-    if ((transport == 1u || transport == 2u) &&
+    if ((transport == 1u || transport == 2u || cur_item != 0) &&
         queue && cur_item &&
         WORD(cur_item, 0x00) == (u32)queue &&
         WORD(queue, 0x24) != 0u) {
@@ -613,7 +644,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
         u8 *last_new = 0;
         u32 inserted = 0u;
 
-        if (kind == 3u) {
+        if (KIND_IS_GROUP(kind)) {
             for (u32 i = 0u; i < album_total; ++i) {
                 u8 *it = FW_ITEM_AT(album_src_pl, 6u, album_filter, i);
                 if (!it)
@@ -628,6 +659,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                         FW_DB_UNLOCK(lock);
                     return 0;
                 }
+                BYTE(ni, 0x1D) = (u8)(BYTE(ni, 0x1D) | 0x80u);
                 if (!first_new)
                     first_new = ni;
                 last_new = ni;
@@ -657,6 +689,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                         FW_DB_UNLOCK(lock);
                     return 0;
                 }
+                BYTE(ni, 0x1D) = (u8)(BYTE(ni, 0x1D) | 0x80u);
                 if (!first_new)
                     first_new = ni;
                 last_new = ni;
@@ -678,6 +711,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                     FW_DB_UNLOCK(lock);
                 return 0;
             }
+            BYTE(ni, 0x1D) = (u8)(BYTE(ni, 0x1D) | 0x80u);
             first_new = ni;
             last_new = ni;
             inserted = 1u;
@@ -744,7 +778,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
         BYTE(new_q, 0xE5) = (u8)(BYTE(new_q, 0xE5) | 0x80u);
 
     u8 *first_ins = 0;
-    if (kind == 3u) {
+    if (KIND_IS_GROUP(kind)) {
         u32 cloned_cnt = 0u;
         for (u32 i = 0u; i < album_total; ++i) {
             u8 *it = FW_ITEM_AT(album_src_pl, 6u, album_filter, i);
@@ -759,6 +793,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                     FW_DB_UNLOCK(lock);
                 return 0;
             }
+            BYTE(ni, 0x1D) = (u8)(BYTE(ni, 0x1D) | 0x80u);
             if (!first_ins)
                 first_ins = ni;
             ++cloned_cnt;
@@ -800,6 +835,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                     FW_DB_UNLOCK(lock);
                 return 0;
             }
+            BYTE(ni, 0x1D) = (u8)(BYTE(ni, 0x1D) | 0x80u);
             if (!first_ins)
                 first_ins = ni;
             ++cloned_cnt;
@@ -834,6 +870,7 @@ static int execute_queue_op(u8 *music_ui, u32 kind, u32 row, int is_last) {
                 FW_DB_UNLOCK(lock);
             return 0;
         }
+        BYTE(first_ins, 0x1D) = (u8)(BYTE(first_ins, 0x1D) | 0x80u);
     }
 
     WORD(query, 0x44) = (u32)new_q;
@@ -1153,17 +1190,35 @@ static int apply_browse_op(u8 *music_ui) {
 #endif
 
 int play_next_dispatch(u8 *music_ui, int op) {
-    if (op >= -1)
+    if (op >= -1) {
+        /* Stock Hold-Center "add to On-The-Go" (every list that kept it): refused while
+         * Settings -> On-The-Go is Off (prefs[0xB39] bit 2), so nothing is added or flashed.
+         */
+        u8 *otg_query = music_ui ? (u8 *)WORD(music_ui, 0x1C) : 0;
+        u8 *otg_prefs = otg_query ? (u8 *)WORD(otg_query, 0x00) : 0;
+        if (otg_prefs && (BYTE(otg_prefs, 0xB39) & 4u) != 0u)
+            return 0;
         return FW_ADD_OTG_SONG(music_ui, op);
+    }
 
 #ifdef PLAY_NEXT_WITH_UP_NEXT
-    if (op <= -9 && op >= -15)
+    if ((op <= -9 && op >= -15) || op == UN_OP_SAVE_OTG || op == UN_OP_LEAVE)
         return up_next_dispatch(music_ui, op);
 #endif
 
 #ifdef PLAY_NEXT_WITH_PLAYLIST_ACTIONS
     if ((u32)op >= 0xFB800001u && (u32)op <= 0xFC000000u)
         return stage_playlist_op(music_ui, 0xFC000000u - (u32)op);
+    if ((u32)op >= 0xFB000001u && (u32)op <= 0xFB800000u) {   /* artist row */
+        u32 arow = 0xFB800000u - (u32)op;
+        u8 *aquery = music_ui ? (u8 *)WORD(music_ui, 0x1C) : 0;
+        if (!aquery || arow < 1u || (arow - 1u) >= FW_QUERY_ARTIST_COUNT(aquery)) {
+            g_play_next_ctx = 0u;
+            return 0;
+        }
+        g_play_next_ctx = PN_CTX_VALID | (5u << 24) | arow;
+        return 1;
+    }
 #endif
 
     if (op <= -16) {
@@ -1243,7 +1298,7 @@ int play_next_dispatch(u8 *music_ui, int op) {
                 rc = FW_ADD_OTG_SONG(music_ui, (int)row);
             else if (kind == 1u)
                 rc = FW_ADD_OTG_AUDIOBOOK(music_ui, (int)row);
-            else if (kind == 3u && select_album_preserve_mode(music_ui, row))
+            else if (KIND_IS_GROUP(kind) && SELECT_GROUP(music_ui, kind, row))
                 rc = FW_ADD_OTG_SONG(music_ui, -1);
 #ifdef PLAY_NEXT_WITH_PLAYLIST_ACTIONS
             else if (kind == 4u)
@@ -1291,7 +1346,7 @@ static int execute_play_next(u8 *music_ui, u32 kind, u32 row) {
     u8 *queue = (u8 *)WORD(audio, 0x2A4);
     u8 *cur_item = (u8 *)WORD(audio, 0x2A8);
 
-    if ((transport == 1u || transport == 2u) &&
+    if ((transport == 1u || transport == 2u || cur_item != 0) &&
         queue && cur_item &&
         WORD(cur_item, 0x00) == (u32)queue &&
         WORD(queue, 0x24) != 0u) {
@@ -1320,6 +1375,7 @@ static int execute_play_next(u8 *music_ui, u32 kind, u32 row) {
                 FW_DB_UNLOCK(lock);
             return 0;
         }
+        BYTE(new_item, 0x1D) = (u8)(BYTE(new_item, 0x1D) | 0x80u);
 
         if ((BYTE(queue, 0xE4) & 0x01u) != 0u) {
             if ((BYTE(queue, 0xE4) & 0x02u) == 0u)
@@ -1373,6 +1429,7 @@ static int execute_play_next(u8 *music_ui, u32 kind, u32 row) {
             FW_DB_UNLOCK(lock);
         return 0;
     }
+    BYTE(ins, 0x1D) = (u8)(BYTE(ins, 0x1D) | 0x80u);
 
     WORD(query, 0x44) = (u32)new_q;
     if (lock)
@@ -1394,11 +1451,19 @@ static int execute_play_next(u8 *music_ui, u32 kind, u32 row) {
 }
 
 int play_next_dispatch(u8 *music_ui, int op) {
-    if (op >= -1)
+    if (op >= -1) {
+        /* Stock Hold-Center "add to On-The-Go" (every list that kept it): refused while
+         * Settings -> On-The-Go is Off (prefs[0xB39] bit 2), so nothing is added or flashed.
+         */
+        u8 *otg_query = music_ui ? (u8 *)WORD(music_ui, 0x1C) : 0;
+        u8 *otg_prefs = otg_query ? (u8 *)WORD(otg_query, 0x00) : 0;
+        if (otg_prefs && (BYTE(otg_prefs, 0xB39) & 4u) != 0u)
+            return 0;
         return FW_ADD_OTG_SONG(music_ui, op);
+    }
 
 #ifdef PLAY_NEXT_WITH_UP_NEXT
-    if (op <= -9 && op >= -15)
+    if ((op <= -9 && op >= -15) || op == UN_OP_SAVE_OTG || op == UN_OP_LEAVE)
         return up_next_dispatch(music_ui, op);
 #endif
 

@@ -29,10 +29,9 @@ DEFAULT_INPUT = BASELINES_DIR / "stock_mdfw.bin"
 DEFAULT_OUTPUT = BUILD_DIR / "mini2g_141_enhanced_mdfw.bin"
 DEFAULT_OSOS_OUTPUT = BUILD_DIR / "mini2g_141_enhanced_osos.bin"
 DEFAULT_FEATURES = (
-    "album_view,gapless,menu_scroll,artists_comp,hold_menu,volume_limit,perf_fixes,"
-    "np_actions,sleep_shortcut,otg_actions,letters_scroll,disc_headings,scroll_hotpaths,"
-    "lcd_serialization,timer_recovery,alarm_light,alarm_pattern,pomodoro,clock_shortcuts,"
-    "media_filter,media_actions,skip_guard,about_battery,play_next,queue_actions,browse_actions,header_battery,sleep_eot,media_restart,jack_resume,np_spoken_meta,hw_tone,artist_chrono,browse_backstack,up_next,smart_scrobble,iem_audio,playlist_actions,bt_accessory,i18n"
+    "album_view,gapless,menu_scroll,artists_comp,hold_menu,perf_fixes,np_actions,"
+    "letters_scroll,scroll_hotpaths,lcd_serialization,about_battery,play_next,queue_actions,browse_actions,"
+    "header_battery,hw_tone,artist_chrono,browse_backstack,up_next,playlist_actions,search"
 )
 
 SECTOR = 0x200
@@ -95,61 +94,37 @@ CANONICAL_RESOURCE_STAGE_ORDER = (
     "album_view",
     "menu_scroll",
     "hold_menu",
-    "volume_limit",
     "np_actions",
-    "sleep_shortcut",
-    "otg_actions",
-    "alarm_light",
-    "pomodoro",
-    "clock_shortcuts",
-    "media_actions",
-    "skip_guard",
     "about_battery",
     "play_next",
     "queue_actions",
     "browse_actions",
     "header_battery",
-    "sleep_eot",
-    "media_restart",
     "jack_resume",
-    "np_spoken_meta",
     "hw_tone",
     "artist_chrono",
+    "artists_comp",
     "browse_backstack",
     "up_next",
-    "iem_audio",
     "playlist_actions",
-    "bt_accessory",
     "display_opts",
-    "i18n",
+    "search",
 )
 FEATURE_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "album_view": (),
-    "sleep_shortcut": ("np_actions",),
-    "otg_actions": ("np_actions",),
-    "disc_headings": ("letters_scroll",),
+    "artists_comp": ("np_actions", "header_battery"),
     "scroll_hotpaths": ("letters_scroll",),
-    "timer_recovery": ("pomodoro",),
-    "clock_shortcuts": ("pomodoro",),
-    "alarm_pattern": ("alarm_light",),
-    "media_actions": ("np_actions", "media_filter"),
-    "skip_guard": ("media_filter",),
     "play_next": (),
     "queue_actions": ("play_next",),
+    "playlist_actions": ("queue_actions",),
     "browse_actions": ("queue_actions",),
     "header_battery": (),
-    "sleep_eot": (),
-    "media_restart": ("media_actions",),
     "jack_resume": (),
-    "np_spoken_meta": ("media_filter",),
     "hw_tone": (),
     "artist_chrono": (),
     "browse_backstack": ("np_actions",),
     "up_next": ("np_actions", "play_next"),
-    "smart_scrobble": (),
-    "iem_audio": (),
-    "playlist_actions": ("queue_actions",),
-    "bt_accessory": (),
+    "search": (),
 }
 
 STARTUP_PATCHES = (
@@ -282,24 +257,7 @@ class TargetConfig:
     clean_album_osos_sha256: str | None
     dpua_variants: tuple[tuple[str, int, str, int, int], ...]
     pre_dpua_trailer: int
-    symbol_map_path: Path | None = None
 
-
-def _default_mini1g_input() -> Path:
-    for candidate in (
-        BASELINES_DIR / "mini1g" / "Firmware-3.2.6.1",
-        BASELINES_DIR / "mini1g" / "3.1.4.1" / "Firmware-3.2.6.1",
-        BASELINES_DIR / "mini1g" / "stock_mini1g_osos.bin",
-    ):
-        if candidate.exists():
-            return candidate
-    return BASELINES_DIR / "mini1g" / "3.1.4.1" / "Firmware-3.2.6.1"
-
-
-MINI1G_SYMBOL_MAP_SHA256 = (
-    "06dfbe0f1daec6110453c91b3731ae080e65decaaaeaa99c2b3d8a949bfd04b8"
-)
-MINI1G_BUILD_DIR = BUILD_DIR / "mini1g"
 
 TARGETS: dict[str, TargetConfig] = {
     "mini2g": TargetConfig(
@@ -349,232 +307,8 @@ TARGETS: dict[str, TargetConfig] = {
             ),
         ),
         pre_dpua_trailer=EXPECTED_PRE_DPUA_TRAILER,
-        symbol_map_path=None,
-    ),
-    "mini1g": TargetConfig(
-        name="mini1g",
-        hw_ver=4,
-        cpp_define="TARGET_MINI1G",
-        default_input=_default_mini1g_input(),
-        default_output=MINI1G_BUILD_DIR / "mini1g_141_enhanced_fw.bin",
-        default_osos_output=MINI1G_BUILD_DIR / "mini1g_141_enhanced_osos.bin",
-        default_elf=MINI1G_BUILD_DIR / "enhanced_141.elf",
-        default_manifest=MINI1G_BUILD_DIR / "build_manifest.json",
-        default_report=MINI1G_BUILD_DIR / "verification_report.md",
-        default_ipsw_member="Firmware-3.2.6.1",
-        orig_osos_len=0x33ECE8,
-        text_base=0x0033ECE4,
-        text_limit=0x00390000,
-        bss_base=0x1452E6A8,
-        bss_heap_guard=0x145365B0,
-        iram_base=0x40000000,
-        iram_end=0x40018000,
-        startup_patches=(
-            (0x0000E8, 0x0033ECE8, "osos_total_len"),
-            (0x0002E8, 0x0433ECE4, "boot_end_marker_check"),
-            (0x0004A8, 0x0433ECE4, "memmap_end_marker"),
-            (0x020328, 0x000C8104, "scatter_bss_zero_len"),
-            (0x0004B0, 0x1452E6A8, "startup_bss_end"),
-        ),
-        scatter_bss_off=0x020328,
-        pixo_root=0x19260C,
-        pixo_data_base=0x195544,
-        pixo_locale_sizes_off=0x169D20,
-        pixo_locale_4cc_off=0x169D68,
-        pixo_locale_roots_off=0x318074,
-        pixo_locale_sentinel_ptr=0x00192588,
-        tcmd_base_implicit_off=0x1C7F62,
-        album_view_spans=(
-            (0x1AEEBC, 0x1AF1D8),
-            (0x1B0AFC, 0x1B0D34),
-            (0x1B10F8, 0x1B11BC),
-            (0x1B11BC, 0x1B1280),
-        ),
-        stock_osos_sha256="2f844307acf62702fc247b19a148f35d497ce59d6ef7790b242200b5d64b09df",
-        clean_album_osos_sha256=None,
-        dpua_variants=(
-            (
-                "stock_encrypted",
-                0x109448,
-                "71a1c7a18453fe72783808bab092a2c2688e6244170fd2e5381a3a943d15d667",
-                0x0842B04A,
-                0x0C322350,
-            ),
-        ),
-        pre_dpua_trailer=0x0033EE08,
-        symbol_map_path=EXTRACTED_DIR / "mini1g_symbol_map.json",
     ),
 }
-
-
-def resolve_features_for_target(
-    features: list[FeatureSpec], target: TargetConfig
-) -> list[FeatureSpec]:
-    """Translate Mini 2G FeatureSpec hook/edit/defsym offsets to the active target."""
-    if target.symbol_map_path is None:
-        return features
-
-    raw_map = target.symbol_map_path.read_bytes()
-    if target.name == "mini1g":
-        map_sha = hashlib.sha256(raw_map).hexdigest()
-        if map_sha != MINI1G_SYMBOL_MAP_SHA256:
-            raise ValueError(
-                f"Symbol map SHA-256 mismatch for {target.symbol_map_path}: "
-                f"{map_sha} != {MINI1G_SYMBOL_MAP_SHA256}"
-            )
-    sym_map = json.loads(raw_map.decode("utf-8"))
-    hooks_by_key = {
-        (rec["kind"], int(rec["offset_2g"], 16)): rec
-        for rec in sym_map["hook_records"]
-    }
-    defsyms_map = sym_map["defsyms"]
-
-    def _lookup_hook(kind: str, off_2g: int, desc: str) -> dict:
-        rec = hooks_by_key.get((kind, off_2g))
-        if rec is None:
-            raise ValueError(
-                f"Missing {target.name} hook mapping for {kind} @ 0x{off_2g:06X} ({desc})"
-            )
-        return rec
-
-    resolved: list[FeatureSpec] = []
-    for feat in features:
-        new_branch_hooks = []
-        for h in feat.branch_hooks:
-            rec = _lookup_hook("branch_hook", h.offset, h.symbol)
-            if int(rec["expected_2g"], 16) != h.expected:
-                raise ValueError(
-                    f"Hook expected_2g mismatch at 0x{h.offset:06X} ({h.symbol}): "
-                    f"spec=0x{h.expected:08X} map={rec['expected_2g']}"
-                )
-            new_branch_hooks.append(
-                BranchHook(
-                    offset=int(rec["offset_1g"], 16),
-                    expected=int(rec["actual_1g"], 16),
-                    symbol=h.symbol,
-                    mnemonic=h.mnemonic,
-                )
-            )
-
-        new_overlay_jumps = []
-        for ov in feat.overlay_jumps:
-            rec = _lookup_hook("overlay_jump", ov.offset, ov.symbol)
-            exp2 = [int(x, 16) for x in rec["expected_2g"]]
-            if exp2 != [ov.expected_w0, ov.expected_w1]:
-                raise ValueError(
-                    f"OverlayJump expected_2g mismatch at 0x{ov.offset:06X} ({ov.symbol})"
-                )
-            act1 = [int(x, 16) for x in rec["actual_1g"]]
-            new_overlay_jumps.append(
-                OverlayJump(
-                    offset=int(rec["offset_1g"], 16),
-                    expected_w0=act1[0],
-                    expected_w1=act1[1],
-                    symbol=ov.symbol,
-                )
-            )
-
-        new_inline_blocks = []
-        for blk in feat.inline_blocks:
-            rec = _lookup_hook("inline_block", blk.offset, blk.asm_path.name)
-            exp2 = tuple(int(x, 16) for x in rec["expected_2g"])
-            if exp2 != blk.expected_words:
-                raise ValueError(
-                    f"InlineBlock expected_2g mismatch at 0x{blk.offset:06X} ({blk.asm_path.name})"
-                )
-            new_inline_blocks.append(
-                InlineBlock(
-                    offset=int(rec["offset_1g"], 16),
-                    asm_path=blk.asm_path,
-                    expected_words=tuple(int(x, 16) for x in rec["actual_1g"]),
-                )
-            )
-
-        new_insn_edits = []
-        for e in feat.insn_edits:
-            rec = _lookup_hook("insn_edit", e.offset, e.asm_line)
-            if int(rec["expected_2g"], 16) != e.expected:
-                raise ValueError(
-                    f"InsnEdit expected_2g mismatch at 0x{e.offset:06X} ({e.asm_line})"
-                )
-            off1 = int(rec["offset_1g"], 16)
-            asm_line = e.asm_line
-            m_br = re.match(
-                r"^(b(?:eq|ne|hi|ls|cs|cc|lt|le|gt|ge|l)?)\s+0x([0-9a-fA-F]+)$",
-                asm_line.strip(),
-            )
-            if m_br:
-                tgt1 = int(m_br.group(2), 16) + (off1 - e.offset)
-                asm_line = f"{m_br.group(1)} 0x{tgt1:08X}"
-            new_insn_edits.append(
-                InsnEdit(
-                    offset=off1,
-                    expected=int(rec["actual_1g"], 16),
-                    asm_line=asm_line,
-                )
-            )
-
-        new_ptr_edits = []
-        for p in feat.ptr_edits:
-            rec = _lookup_hook("ptr_edit", p.offset, p.symbol)
-            if int(rec["expected_2g"], 16) != p.expected:
-                raise ValueError(
-                    f"PtrEdit expected_2g mismatch at 0x{p.offset:06X} ({p.symbol})"
-                )
-            new_ptr_edits.append(
-                PtrEdit(
-                    offset=int(rec["offset_1g"], 16),
-                    expected=int(rec["actual_1g"], 16),
-                    symbol=p.symbol,
-                )
-            )
-
-        new_rel_vtables = []
-        for rv in feat.rel_vtable_edits:
-            rec = _lookup_hook("rel_vtable_edit", rv.offset, rv.symbol)
-            if int(rec["expected_2g"], 16) != rv.expected or int(rec["vtable_base_2g"], 16) != rv.vtable_base:
-                raise ValueError(
-                    f"RelVtableEdit expected_2g mismatch at 0x{rv.offset:06X} ({rv.symbol})"
-                )
-            new_rel_vtables.append(
-                RelVtableEdit(
-                    offset=int(rec["offset_1g"], 16),
-                    vtable_base=int(rec["vtable_base_1g"], 16),
-                    expected=int(rec["actual_1g"], 16),
-                    symbol=rv.symbol,
-                )
-            )
-
-        new_defsyms: dict[str, int] = {}
-        for k, v in feat.defsyms.items():
-            drec = defsyms_map.get(k)
-            if drec is None:
-                raise ValueError(f"Missing {target.name} defsym mapping for {k}")
-            if int(drec["addr_2g"], 16) != v:
-                raise ValueError(
-                    f"Defsym addr_2g mismatch for {k}: spec=0x{v:08X} map={drec['addr_2g']}"
-                )
-            new_defsyms[k] = int(drec["addr_1g"], 16)
-
-        resolved.append(
-            FeatureSpec(
-                name=feat.name,
-                c_sources=feat.c_sources,
-                asm_sources=feat.asm_sources,
-                include_dirs=feat.include_dirs,
-                defines=feat.defines,
-                keep_symbols=feat.keep_symbols,
-                branch_hooks=tuple(new_branch_hooks),
-                overlay_jumps=tuple(new_overlay_jumps),
-                inline_blocks=tuple(new_inline_blocks),
-                insn_edits=tuple(new_insn_edits),
-                ptr_edits=tuple(new_ptr_edits),
-                rel_vtable_edits=tuple(new_rel_vtables),
-                defsyms=new_defsyms,
-                resource_mutator=feat.resource_mutator,
-            )
-        )
-    return resolved
 
 
 def word(buf: bytes | bytearray, off: int) -> int:
@@ -1125,6 +859,47 @@ def apply_album_view_to_views(
     return touched
 
 
+# Now Playing text lines that stock leaves static (class 0x15, 0x58-byte record). The title is a
+# ScrollingTextView (class 0x31, 0x68-byte record = same layout + tick ms, dwell ms, step px, gap px).
+NP_SCROLL_LINES = (
+    (0x3312, 1, 0x3321),  # Artist (music)
+    (0x3313, 1, 0x5006),  # Artist / show (podcast layout)
+    (0x3308, 2, 0x3322),  # Album (line 3)
+)
+NP_SCROLL_TAIL = (0x8C, 0x1388, 0x04, 0x19)  # stock title: 140 ms, 5000 ms, 4 px, 25 px
+
+
+def _make_np_lines_scroll(composer: PixoResourceComposer) -> list[str]:
+    """Turn the Now Playing artist and album lines into scrolling text like the title line."""
+    title = pixo_records(composer.get("View", 0x3312))[0]
+    if (
+        len(title) != 0x68
+        or word(title, 0) != 0x64
+        or word(title, 4) != 0x3180
+        or tuple(word(title, 0x58 + 4 * i) for i in range(4)) != NP_SCROLL_TAIL
+    ):
+        raise ValueError("Unexpected stock Now Playing title record (View 0x3312[0])")
+    done = []
+    for vid, idx, prop in NP_SCROLL_LINES:
+        recs = [bytearray(r) for r in pixo_records(composer.get("View", vid))]
+        rec = recs[idx]
+        if (
+            len(rec) != 0x58
+            or word(rec, 0) != 0x54
+            or word(rec, 4) != 0x1580
+            or rec[8:12] != b" rtS"
+            or word(rec, 12) != prop
+        ):
+            raise ValueError(f"Unexpected Now Playing text record View 0x{vid:04X}[{idx}]")
+        struct.pack_into("<II", rec, 0, 0x64, 0x3180)
+        rec += struct.pack("<4I", *NP_SCROLL_TAIL)
+        recs[idx] = rec
+        composer.in_place_overrides.pop(("View", vid), None)
+        composer.put("View", vid, struct.pack("<I", len(recs)) + b"".join(bytes(r) for r in recs))
+        done.append(f"0x{vid:04X}[{idx}]")
+    return done
+
+
 def mutate_album_view_resources(composer: PixoResourceComposer) -> dict:
     """Apply the 32-byte Now Playing Line 3 Album View patch in-place (plus HW-34 View 0x3313 alignment)."""
     views = apply_album_view_to_views(
@@ -1153,9 +928,13 @@ def mutate_album_view_resources(composer: PixoResourceComposer) -> dict:
         composer.put_in_place("View", 0x3313, struct.pack("<I", 2) + bytes(v3313_recs[0]) + bytes(v3313_recs[1]))
         views.append("0x3313")
         v3313_aligned = True
+    scrolling = []
+    if "enabled_features" in composer.meta:
+        scrolling = _make_np_lines_scroll(composer)
     info = {
         "feature": "album_view",
         "views": views,
+        "scrolling_lines": scrolling,
         "in_place_bytes": 40 if v3313_aligned else 32,
         "view_3313_aligned": v3313_aligned,
     }
@@ -1265,124 +1044,6 @@ def mutate_hold_menu_resources(composer: PixoResourceComposer) -> dict:
     return info
 
 
-def mutate_volume_limit_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Option-A Volume Limit View/Menu/Str/TCmd resources into PixoResourceComposer."""
-    view_id, slider_id, err_id = 0x6120, 0x6121, 0x6122
-    open_atom, screen_atom, wheel_atom, up_atom, down_atom, save_atom = range(2287, 2293)
-
-    # 1. Root View 0x250D: append row cloned from 0x27B4 with prop = 0x6120
-    root_blob = composer.get("View", 0x250D)
-    root_rows = pixo_records(root_blob)
-    matches = [row for row in root_rows if word(row, 12) == 0x27B4]
-    if len(root_rows) != 74 or len(matches) != 1:
-        raise ValueError(f"Unexpected 1.4.1 View 0x250D layout (rows={len(root_rows)}, matches={len(matches)})")
-    new_root_row = bytearray(matches[0])
-    struct.pack_into("<I", new_root_row, 12, view_id)
-    composer.put(
-        "View",
-        0x250D,
-        struct.pack("<I", len(root_rows) + 1) + b"".join(root_rows) + bytes(new_root_row),
-    )
-
-    # 2. View 0x6120 (Option A: native speaker-icon layout for 138x91 content area)
-    v2637_recs = pixo_records(composer.get("View", 0x2637))
-    if len(v2637_recs) != 3:
-        raise ValueError(f"Unexpected View 0x2637 child count: {len(v2637_recs)}")
-    small = bytearray(v2637_recs[0])
-    large = bytearray(v2637_recs[2])
-    if word(small, 12) != 0x25B4 or word(large, 12) != 0x25B5:
-        raise ValueError("Unexpected speaker icon IDs in View 0x2637")
-    for icon in (small, large):
-        struct.pack_into("<3I", icon, 0x1C, 1, 2, 0xFFFFFFFA)  # center - 6 -> [39, 52]
-
-    v27b4_recs = pixo_records(composer.get("View", 0x27B4))
-    slider_matches = [rec for rec in v27b4_recs if word(rec, 4) == 0x3080]
-    if len(slider_matches) != 1 or len(slider_matches[0]) != 96 or word(slider_matches[0], 12) != 0x333F:
-        raise ValueError("Unexpected slider control layout in View 0x27B4")
-    slider = bytearray(slider_matches[0])
-    struct.pack_into("<II", slider, 12, slider_id, 0xFFFFFFFF)
-    struct.pack_into("<3I", slider, 0x1C, 0, 0x100, 2)           # prev icon top + 2 -> 41
-    struct.pack_into("<3I", slider, 0x28, 0, 0x400, 4)           # prev icon right + 4 -> 20
-    struct.pack_into("<3I", slider, 0x34, 0, 0x80000008, 9)      # height 9 -> 50
-    struct.pack_into("<3I", slider, 0x40, 0, 0x80000002, 0xFFFFFFE8)  # right - 24 -> 114
-    struct.pack_into("<4I", slider, 80, 256, 0, 256, 0)          # initial=256, min=0, max=256, dyn=0
-    composer.put("View", view_id, struct.pack("<I", 3) + bytes(small) + bytes(slider) + bytes(large), require_new=True)
-
-    # 3. Settings Menu 0x278D: clone Contrast row [8], insert at index 4 (directly below Repeat)
-    menu = composer.get("Menu", 0x278D)
-    if len(menu) != 604 or word(menu, 0) != 15:
-        raise ValueError(f"Unexpected 1.4.1 Menu 0x278D layout (len={len(menu)}, count={word(menu, 0)})")
-    contrast_row = bytearray(menu[4 + 8 * 40 : 4 + 9 * 40])
-    if (word(contrast_row, 12) - 2) // 4 != 2042 or word(contrast_row, 24) != 0x27B3:
-        raise ValueError("Unexpected Contrast entry at Menu 0x278D[8]")
-    for off, val in ((4, 0x22), (12, open_atom * 4 + 2), (20, view_id), (32, view_id)):
-        struct.pack_into("<I", contrast_row, off, val)
-    composer.put("Menu", 0x278D, struct.pack("<I", 16) + menu[4:164] + bytes(contrast_row) + menu[164:])
-
-    # 4. Str resources
-    composer.put("Str ", view_id, b"Volume Limit\x00", require_new=True)
-    composer.put("Str ", err_id, b"Couldn't Set Limit\x00", require_new=True)
-
-    # 5. TCmd 0x2380: extend (reading any prior hold_menu edit already in composer)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, count, explicit, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    if (max_atom, count, explicit, explicit_ids) != (2287, 520, 2, (152, 351)):
-        raise ValueError(
-            f"Unexpected 1.4.1 TCmd 0x2380 header: max={max_atom}, count={count}, exp={explicit}, ids={explicit_ids}"
-        )
-
-    finish = b"\x43\x05"
-    title = lambda key: tcmd_call(1751, tcmd_int(0x80), tcmd_int(key))
-    control = lambda op_val, keep=False: tcmd_method(0xA5, tcmd_int(op_val), owner=0x8AA, keep=keep)
-
-    opening = title(view_id) + tcmd_method(0x74, tcmd_sym(screen_atom), owner=0x8A9) + finish
-    screen = (
-        tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
-        + tcmd_call(1718, tcmd_int(view_id))
-        + control(-1)
-        + tcmd_call(1741, tcmd_sym(wheel_atom))
-        + tcmd_call(1739, tcmd_sym(save_atom))
-        + tcmd_method(0x78, tcmd_sym(1989), owner=0x8A9)
-        + tcmd_method(0x77, tcmd_sym(1989), owner=0x8A9)
-        + finish
-    )
-    wheel = next(code for atom, _, _, _, code in orig_funcs if atom == 2046)
-    if wheel.count(tcmd_sym(2044)) != 1 or wheel.count(tcmd_sym(2047)) != 1:
-        raise ValueError("Unexpected 1.4.1 Contrast wheel dispatch (atom 2046)")
-    wheel = wheel.replace(tcmd_sym(2044), tcmd_sym(up_atom)).replace(tcmd_sym(2047), tcmd_sym(down_atom))
-
-    def step(base_op: int) -> bytes:
-        encoded = tcmd_int(base_op) + tcmd_op(0x54, 0) + tcmd_int(2) + b"\x1d\x1c"
-        return title(view_id) + tcmd_method(0xA5, encoded, owner=0x8AA) + finish
-
-    success = tcmd_call(1712, tcmd_op(0x54, 0)) + finish
-    save = control(-4, keep=True) + tcmd_op(0x07, 3 + len(success)) + success + title(err_id) + finish
-
-    added = [
-        (open_atom, 1, 0, 6, opening),
-        (screen_atom, 1, 0, 6, screen),
-        (wheel_atom, 1, 1, 6, wheel),
-        (up_atom, 2, 0, 8, step(-16)),
-        (down_atom, 2, 0, 8, step(-17)),
-        (save_atom, 1, 0, 6, save),
-    ]
-    new_explicit_ids = explicit_ids + tuple(range(open_atom, save_atom + 1))
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(tcmd_blob, save_atom + 1, head, new_explicit_ids, footer, orig_funcs + added),
-    )
-
-    info = {
-        "feature": "volume_limit",
-        "view": f"0x{view_id:04X}",
-        "menu": "0x278D",
-        "tcmd_atoms": [open_atom, save_atom],
-    }
-    composer.change_log.append(info)
-    return info
-
-
 def _append_root_view_row(composer: PixoResourceComposer, template_id: int, new_view_id: int) -> int:
     """Append a row cloned from template_id inside View 0x250D with prop=new_view_id."""
     root_rows = pixo_records(composer.get("View", 0x250D))
@@ -1396,6 +1057,36 @@ def _append_root_view_row(composer: PixoResourceComposer, template_id: int, new_
     new_count = len(root_rows) + 1
     composer.put("View", 0x250D, struct.pack("<I", new_count) + b"".join(root_rows) + bytes(row))
     return new_count
+
+
+def _prepend_atom_1776_guard(
+    funcs_list: list[tuple[int, int, int, int, bytes]],
+    screen_atom: int,
+    binds: tuple[tuple[int, int, int], ...],
+) -> list[tuple[int, int, int, int, bytes]]:
+    """Prepend an isTopScreen(screen_atom) Prev/Next binding guard to stock TCmd Atom 1776 (wake restore)."""
+    finish = b"\x43\x05"
+    cond = tcmd_method(0x7F, tcmd_sym(screen_atom), owner=0x8A9, keep=True)
+    body = b"".join(
+        tcmd_method(0x68, tcmd_int(t), tcmd_int(k), tcmd_sym(a), owner=0x8A9)
+        for t, k, a in binds
+    ) + finish
+    guard = cond + tcmd_op(0x07, 3 + len(body)) + body
+    out: list[tuple[int, int, int, int, bytes]] = []
+    found = False
+    for atom, argc, local, stack, code in funcs_list:
+        if atom == 1776:
+            raw = code[:-1] if (not code.endswith(finish) and code.endswith(finish + b"\x00")) else code
+            merged = guard + raw
+            if len(merged) % 2:
+                merged += b"\x00"
+            out.append((atom, argc, local, max(stack, 6), merged))
+            found = True
+        else:
+            out.append((atom, argc, local, stack, code))
+    if not found:
+        raise ValueError("Missing stock TCmd Atom 1776")
+    return out
 
 
 def _add_menu_screen_views(
@@ -1591,823 +1282,6 @@ def mutate_np_actions_resources(composer: PixoResourceComposer) -> dict:
         "menu": "0x6102",
         "tcmd_prepends": [1867, 1871],
         "tcmd_atoms": [np_open, np_parents],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_sleep_shortcut_resources(composer: PixoResourceComposer) -> dict:
-    """Clone stock Clock Sleep Timer row (Menu 0x4581[1]) onto Menu 0x6102."""
-    actions_rows = pixo_records(composer.get("Menu", 0x6102))
-    if len(actions_rows) != 4:
-        raise ValueError(f"Expected 4 rows in Menu 0x6102 before sleep_shortcut, got {len(actions_rows)}")
-    clock_rows = pixo_records(composer.get("Menu", 0x4581))
-    if len(clock_rows) != 3:
-        raise ValueError(f"Unexpected Clock Menu 0x4581 row count {len(clock_rows)}")
-    row = bytearray(clock_rows[1])
-    if struct.unpack("<10I", row) != (
-        0x24,
-        0x26,
-        0x1B42,
-        2012 * 4 + 2,
-        0x0000FF72,
-        0x0308FF73,
-        0x27D9,
-        0x2780,
-        0xFF73,
-        0x0,
-    ):
-        raise ValueError("Unexpected stock 1.4.1 Clock Sleep Timer row in Menu 0x4581[1]")
-    struct.pack_into("<I", row, 4, 0x22)
-    struct.pack_into("<H", row, 22, 0)
-    composer.put(
-        "Menu",
-        0x6102,
-        struct.pack("<I", len(actions_rows) + 1) + b"".join(actions_rows) + bytes(row),
-    )
-    info = {
-        "feature": "sleep_shortcut",
-        "menu": "0x6102",
-        "row_index": len(actions_rows),
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_otg_actions_resources(composer: PixoResourceComposer) -> dict:
-    """Compose contextual Add/Remove On-The-Go View/Menu/Str/TCmd resources."""
-    root_rows = _append_root_view_row(composer, 0x2790, 0x6107)
-    _add_menu_screen_views(composer, 0x6107, 0x6108, 0x6109)
-
-    # Selected row marquee View 0x610A so "Remove from On-The-Go" (140 px) scrolls cleanly
-    vff1e_recs = pixo_records(composer.get("View", 0xFFFFFF1E))
-    if len(vff1e_recs) != 3:
-        raise ValueError(f"Unexpected stock View 0xFFFFFF1E child count {len(vff1e_recs)}")
-    label = bytearray(vff1e_recs[2])
-    if (
-        len(label) != 0x58
-        or word(label, 0) != 0x54
-        or word(label, 4) != 0x1580
-        or word(label, 8) != 0x53747220
-        or word(label, 12) != 0x301
-    ):
-        raise ValueError("Unexpected View 0xFFFFFF1E child[2] layout")
-    struct.pack_into("<II", label, 0, 0x64, 0x3180)
-    label.extend(struct.pack("<4I", 140, 1250, 8, 25))
-    v610a = struct.pack("<I", 3) + vff1e_recs[0] + vff1e_recs[1] + bytes(label)
-    if len(v610a) != 272:
-        raise ValueError(f"Unexpected View 0x610A size {len(v610a)}")
-    composer.put("View", 0x610A, v610a, require_new=True)
-
-    # Wire 2-child scrolling list view onto both View 0x6109 and View 0x6102
-    v278d_recs = pixo_records(composer.get("View", 0x278D))
-    if len(v278d_recs) != 1 or len(v278d_recs[0]) != 80 or word(v278d_recs[0], 12) != 0xFF1E:
-        raise ValueError("Unexpected stock View 0x278D child layout")
-    selected_child = bytearray(v278d_recs[0])
-    struct.pack_into("<I", selected_child, 12, 0x610A)
-    list_2child = struct.pack("<I", 2) + v278d_recs[0] + bytes(selected_child)
-    composer.put("View", 0x6109, list_2child, require_new=True)
-    composer.put("View", 0x6102, list_2child)
-
-    # TCmd 0x2380: dynamically allocate OTG_EXEC..OTG_SHOW and rewrite NP_SCREEN
-    if "np_screen_atom" not in composer.meta:
-        raise ValueError("otg_actions requires np_actions resource state (np_screen_atom)")
-    np_screen = int(composer.meta["np_screen_atom"])
-
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    otg_base = max(max_atom, 2287)
-    otg_exec, otg_add, otg_remove, otg_show = range(otg_base, otg_base + 4)
-    composer.meta["otg_atoms"] = (otg_exec, otg_add, otg_remove, otg_show)
-
-    rewritten_screen = _np_screen_bytecode(otg_show, call_atom=True)
-    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
-    rewrote_screen = False
-    for atom, argc, local, stack, code in orig_funcs:
-        if atom == np_screen:
-            code = rewritten_screen
-            rewrote_screen = True
-        updated_funcs.append((atom, argc, local, stack, code))
-    if not rewrote_screen:
-        raise ValueError(f"Missing NP_SCREEN atom {np_screen} in TCmd 0x2380")
-
-    finish = b"\x43\x05"
-    control = lambda arg, keep=False: tcmd_method(0xE8, arg, owner=0x8B9, keep=keep)
-    success = tcmd_call(1712, b"\x42") + finish
-    exec_code = (
-        control(tcmd_op(0x54, 0), keep=True)
-        + tcmd_op(0x07, 3 + len(success))
-        + success
-        + tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x6132))
-        + finish
-    )
-    add_code = tcmd_call(otg_exec, tcmd_int(-6)) + finish
-    remove_code = tcmd_call(otg_exec, tcmd_int(-7)) + finish
-    show_code = tcmd_call(1718, control(tcmd_int(-5), keep=True), keep=True) + b"\x05"
-
-    added = [
-        (otg_exec, 1, 0, 6, exec_code),
-        (otg_add, 1, 0, 6, add_code),
-        (otg_remove, 1, 0, 6, remove_code),
-        (otg_show, 0, 0, 6, show_code),
-    ]
-    new_explicit = explicit_ids + tuple(range(otg_base, otg_base + 4))
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(tcmd_blob, otg_show + 1, head, new_explicit, footer, updated_funcs + added),
-    )
-
-    # Menu 0x6102 (+ Add to On-The-Go) and Menu 0x6109 (+ Remove from On-The-Go)
-    base_rows = pixo_records(composer.get("Menu", 0x6102))
-    if len(base_rows) not in (4, 5):
-        raise ValueError(f"Unexpected Menu 0x6102 row count {len(base_rows)} before otg_actions")
-    add_row = _make_action_row(base_rows[0], otg_add, 0x6130)
-    rem_row = _make_action_row(base_rows[0], otg_remove, 0x6131)
-    composer.put("Menu", 0x6102, struct.pack("<I", len(base_rows) + 1) + b"".join(base_rows) + add_row)
-    composer.put(
-        "Menu",
-        0x6109,
-        struct.pack("<I", len(base_rows) + 1) + b"".join(base_rows) + rem_row,
-        require_new=True,
-    )
-
-    for key, text in (
-        (0x6130, b"Add to On-The-Go\x00"),
-        (0x6131, b"Remove from On-The-Go\x00"),
-        (0x6132, b"On-The-Go Unavailable\x00"),
-    ):
-        composer.put("Str ", key, text, require_new=True)
-
-    info = {
-        "feature": "otg_actions",
-        "root_view_rows": root_rows,
-        "views": ["0x6107", "0x6108", "0x6109", "0x610A"],
-        "menus": ["0x6102", "0x6109"],
-        "tcmd_atoms": [otg_exec, otg_show],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_alarm_light_resources(composer: PixoResourceComposer) -> dict:
-    """Insert Str 0x6150 ('Alarm Backlight') toggle row into Settings Menu 0x278D after Backlight Timer."""
-    if any(composer.has_key(tag, 0x6150) for tag in ("View", "Menu", "Str ")):
-        raise ValueError("Alarm Backlight key 0x6150 already allocated")
-    rows = pixo_records(composer.get("Menu", 0x278D))
-    backlight_idxs = [i for i, r in enumerate(rows) if len(r) == 40 and word(r, 24) == 0x27A3]
-    repeat_matches = [r for r in rows if len(r) == 40 and word(r, 24) == 0x27B9]
-    if len(backlight_idxs) != 1 or len(repeat_matches) != 1:
-        raise ValueError(
-            f"Unexpected Settings Menu 0x278D layout (backlight={backlight_idxs}, repeat={len(repeat_matches)})"
-        )
-    insert_at = backlight_idxs[0] + 1
-    row = bytearray(repeat_matches[0])
-    if (word(row, 4), word(row, 8), word(row, 12), word(row, 28)) != (
-        0x26,
-        0x1B42,
-        2007 * 4 + 2,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
-    for off, val in ((16, 0), (20, 0x6150), (24, 0x6150), (32, 0x6150)):
-        struct.pack_into("<I", row, off, val)
-    new_rows = rows[:insert_at] + [bytes(row)] + rows[insert_at:]
-    composer.put("Menu", 0x278D, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
-    composer.put("Str ", 0x6150, b"Alarm Backlight\x00", require_new=True)
-    info = {
-        "feature": "alarm_light",
-        "menu": "0x278D",
-        "row_index": insert_at,
-        "menu_rows": len(new_rows),
-        "str_id": "0x6150",
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_pomodoro_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Pomodoro timer View/Menu/Str/TCmd resources and Clock scroll viewport for 138x91 LCD."""
-    view_id, menu_id, phase_id, countdown_id, action_id, reset_id = range(0x6140, 0x6146)
-    clock_viewport_id = 0x6146
-    for tag, keys in (
-        ("View", (view_id, menu_id, clock_viewport_id)),
-        ("Menu", (menu_id,)),
-        ("Str ", (view_id, phase_id, countdown_id, action_id, reset_id)),
-    ):
-        for k in keys:
-            if composer.has_key(tag, k):
-                raise ValueError(f"Pomodoro resource {tag} 0x{k:04X} already exists")
-
-    # Validate stock 1.4.1 Clock digits (24x3 colon, 24x16 digits, stride=4, 2bpp)
-    for key in range(0x25B9, 0x25C4):
-        glyph = composer.get("BMap", key)
-        exp_w = 3 if key == 0x25B9 else 16
-        exp_hdr = struct.pack("<4I2H2I", 0, 0, 24, exp_w, 4, 2, 0, 96)
-        if len(glyph) != 124 or glyph[:28] != exp_hdr:
-            raise ValueError(f"Unexpected stock 1.4.1 BMap 0x{key:04X} header/len ({len(glyph)}B)")
-
-    # TCmd 0x2380: dynamically allocate POMO_OPEN..POMO_RESET starting at max(max_atom, 2287)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    pomo_base = max(max_atom, 2287)
-    pomo_open, pomo_screen, pomo_leave, pomo_toggle, pomo_reset = range(pomo_base, pomo_base + 5)
-    composer.meta["pomo_open_atom"] = pomo_open
-    composer.meta["pomo_atoms"] = (pomo_open, pomo_screen, pomo_leave, pomo_toggle, pomo_reset)
-
-    finish = b"\x43\x05"
-    opening = (
-        tcmd_call(1751, tcmd_int(0x80), tcmd_int(view_id))
-        + tcmd_method(0x74, tcmd_sym(pomo_screen), owner=0x8A9)
-        + finish
-    )
-    screen = (
-        tcmd_call(1744)
-        + tcmd_call(1802)
-        + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
-        + tcmd_call(1718, tcmd_int(view_id))
-        + tcmd_method(0x77, tcmd_sym(pomo_leave), owner=0x8A9)
-        + tcmd_method(0x78, tcmd_sym(pomo_leave), owner=0x8A9)
-        + finish
-    )
-    added = [
-        (pomo_open, 1, 0, 6, opening),
-        (pomo_screen, 1, 0, 6, screen),
-        (pomo_leave, 1, 0, 2, finish),
-        (pomo_toggle, 1, 0, 2, finish),
-        (pomo_reset, 1, 0, 2, finish),
-    ]
-    new_explicit = explicit_ids + tuple(range(pomo_base, pomo_base + 5))
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(tcmd_blob, pomo_reset + 1, head, new_explicit, footer, orig_funcs + added),
-    )
-
-    # 1. Root View 0x250D: append row cloned from View 0x2790 with id=0x6140
-    root_rows = _append_root_view_row(composer, 0x2790, view_id)
-
-    # 2. View 0x6140: 138x91 content-area Pomodoro screen (View 0x3308[0] read-only template!)
-    v3308_recs = pixo_records(composer.get("View", 0x3308))
-    if not v3308_recs or word(v3308_recs[0], 4) != 0x1580:
-        raise ValueError("Unexpected stock View 0x3308[0] text template")
-    phase_rec = bytearray(v3308_recs[0])
-    struct.pack_into("<II", phase_rec, 12, phase_id, 0x2500)
-    for at, triple in (
-        (0x1C, (0, 0x80000002, 4)),
-        (0x28, (0, 0x80000002, 4)),
-        (0x34, (0, 0x80000008, 18)),
-        (0x40, (0, 0x80000002, 0xFFFFFFFC)),
-    ):
-        struct.pack_into("<3I", phase_rec, at, *triple)
-    struct.pack_into("<I", phase_rec, 0x4C, 0x2577 << 16)
-
-    v4583_recs = pixo_records(composer.get("View", 0x4583))
-    if not v4583_recs or word(v4583_recs[0], 4) != 0x1280:
-        raise ValueError("Unexpected stock View 0x4583[0] bitmap template")
-    countdown_rec = bytearray(v4583_recs[0])
-    struct.pack_into("<II", countdown_rec, 12, countdown_id, 0x2500)
-    for at, triple in (
-        (0x1C, (0, 0x80000002, 26)),
-        (0x28, (0, 0x80000022, 0)),
-        (0x34, (0, 0x80000008, 24)),
-        (0x40, (0, 0x80000004, 73)),
-    ):
-        struct.pack_into("<3I", countdown_rec, at, *triple)
-
-    clock_view_recs = pixo_records(composer.get("View", 0x4582))
-    if len(clock_view_recs) != 3 or word(clock_view_recs[0], 4) != 0x1800 or word(clock_view_recs[0], 12) != 0x4581:
-        raise ValueError("Unexpected stock Clock View 0x4582 layout")
-    menu_rec = bytearray(clock_view_recs[0])
-    struct.pack_into("<II", menu_rec, 12, menu_id, 0x2500)
-    struct.pack_into("<3I", menu_rec, 0x1C, 0, 0x80000002, 55)
-
-    composer.put(
-        "View",
-        view_id,
-        struct.pack("<I", 3) + bytes(phase_rec) + bytes(countdown_rec) + bytes(menu_rec),
-        require_new=True,
-    )
-
-    # 3. View 0x6141 (decoupled clone of stock View 0x278D) & Menu 0x6141 (2 rows from Menu 0x25EE[0])
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if len(v278d) != 84 or len(v278d_recs) != 1 or word(v278d_recs[0], 12) != 0xFF1E:
-        raise ValueError("Unexpected stock View 0x278D layout for Pomodoro Menu")
-    composer.put("View", menu_id, v278d, require_new=True)
-
-    music_rows = pixo_records(composer.get("Menu", 0x25EE))
-    if not music_rows:
-        raise ValueError("Empty stock Menu 0x25EE")
-    menu_rows = [
-        _make_action_row(music_rows[0], pomo_toggle, action_id),
-        _make_action_row(music_rows[0], pomo_reset, reset_id),
-    ]
-    composer.put("Menu", menu_id, struct.pack("<I", 2) + b"".join(menu_rows), require_new=True)
-
-    # 4. Clock Menu 0x4581[3] = Pomodoro (cloned from stock Contrast row prop=0x27B3, cmd=2042)
-    clock_rows = pixo_records(composer.get("Menu", 0x4581))
-    if len(clock_rows) != 3:
-        raise ValueError(f"Expected 3 stock Clock rows in Menu 0x4581 before pomodoro, got {len(clock_rows)}")
-    settings_rows = pixo_records(composer.get("Menu", 0x278D))
-    contrast_matches = [
-        r
-        for r in settings_rows
-        if len(r) == 40 and word(r, 12) == 2042 * 4 + 2 and word(r, 24) == 0x27B3
-    ]
-    if len(contrast_matches) != 1:
-        raise ValueError(f"Expected 1 Contrast template row in Menu 0x278D, found {len(contrast_matches)}")
-    clock_entry = bytearray(contrast_matches[0])
-    for off, val in ((4, 0x22), (12, pomo_open * 4 + 2), (20, view_id), (32, view_id)):
-        struct.pack_into("<I", clock_entry, off, val)
-    composer.put("Menu", 0x4581, struct.pack("<I", 4) + b"".join(clock_rows) + bytes(clock_entry))
-
-    # 5. Clock ScrollViewport in View 0x4582[0] + View 0x6146
-    v2790_recs = pixo_records(composer.get("View", 0x2790))
-    if len(v2790_recs) != 2 or word(v2790_recs[1], 4) != 0x1180:
-        raise ValueError("Unexpected stock View 0x2790[1] ScrollViewport template")
-    viewport = bytearray(v2790_recs[1])
-    viewport[0x1C:0x4C] = clock_view_recs[0][0x1C:0x4C]
-    struct.pack_into("<I", viewport, 12, clock_viewport_id)
-    struct.pack_into("<I", viewport, 20, clock_viewport_id)
-    composer.put(
-        "View",
-        0x4582,
-        struct.pack("<I", len(clock_view_recs)) + bytes(viewport) + b"".join(clock_view_recs[1:]),
-    )
-
-    vff26 = bytearray(composer.get("View", 0xFFFFFF26))
-    if len(vff26) != 96 or word(vff26, 0) != 1 or word(vff26, 16) != 0x278D:
-        raise ValueError("Unexpected stock View 0xFFFFFF26 template")
-    struct.pack_into("<II", vff26, 16, 0x4581, 0xFFFFFFFF)
-    composer.put("View", clock_viewport_id, bytes(vff26), require_new=True)
-
-    # 6. Str resources
-    for key, text in (
-        (view_id, b"Pomodoro\x00"),
-        (phase_id, b"Focus\x00"),
-        (countdown_id, b"25:00\x00"),
-        (action_id, b"Start\x00"),
-        (reset_id, b"Reset\x00"),
-    ):
-        composer.put("Str ", key, text, require_new=True)
-
-    info = {
-        "feature": "pomodoro",
-        "root_view_rows": root_rows,
-        "views": ["0x6140", "0x6141", "0x6146", "0x4582"],
-        "menus": ["0x6141", "0x4581"],
-        "tcmd_atoms": [pomo_open, pomo_reset],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_clock_shortcuts_resources(composer: PixoResourceComposer) -> dict:
-    """Insert Alarm Clock, Sleep Timer, Date & Time, and Pomodoro shortcuts into Menu 0x2512 & 0x278F and TCmd atom 1731."""
-    if "pomo_open_atom" not in composer.meta:
-        raise ValueError("clock_shortcuts requires pomodoro resource state (pomo_open_atom)")
-    pomo_open = int(composer.meta["pomo_open_atom"])
-    home_key = 0x25F4
-    home_items = (
-        (0x2607, 0x6147, 0xFF74, 2200, "Alarm Clock"),
-        (0x2608, 0x6148, 0xFF73, 2012, "Sleep Timer"),
-        (0x2609, 0x6149, 0xFF6B, 1994, "Date & Time"),
-        (home_key, 0x614A, home_key, pomo_open, "Pomodoro"),
-    )
-
-    for tag in ("View", "Menu", "Str "):
-        for key in (0x6147, 0x6148, 0x6149, 0x614A, home_key):
-            if composer.has_key(tag, key):
-                raise ValueError(f"Clock shortcut key {tag} 0x{key:04X} already allocated")
-
-    clock_rows = pixo_records(composer.get("Menu", 0x4581))
-    sleep_matches = [r for r in clock_rows if word(r, 12) == 2012 * 4 + 2]
-    if len(sleep_matches) != 1:
-        raise ValueError(f"Expected 1 Sleep Timer row in Menu 0x4581, found {len(sleep_matches)}")
-    sleep_template = sleep_matches[0]
-
-    menu_counts: dict[str, int] = {}
-    for menu_key, field in ((0x2512, 20), (0x278F, 24)):
-        orig_rows = pixo_records(composer.get("Menu", menu_key))
-        clock_idxs = [i for i, r in enumerate(orig_rows) if (word(r, field) & 0xFFFF) == 0x25F8]
-        if len(clock_idxs) != 1:
-            raise ValueError(f"Expected 1 Clock row (0x25F8) in Menu 0x{menu_key:04X}, found {clock_idxs}")
-        at = clock_idxs[0]
-        shortcuts: list[bytes] = []
-        for key, caption, home_caption, cmd, _ in home_items:
-            row = bytearray(sleep_template if (menu_key == 0x2512 and cmd == 2012) else orig_rows[at])
-            if menu_key == 0x2512:
-                for off, val in ((4, 0x22), (12, cmd * 4 + 2), (20, home_caption), (32, key)):
-                    struct.pack_into("<I", row, off, val)
-            else:
-                for off, val in ((20, caption), (24, key), (32, caption)):
-                    struct.pack_into("<I", row, off, val)
-            shortcuts.append(bytes(row))
-        new_rows = orig_rows[: at + 1] + shortcuts + orig_rows[at + 1 :]
-        composer.put("Menu", menu_key, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
-        menu_counts[f"0x{menu_key:04X}"] = len(new_rows)
-
-    composer.put("Str ", home_key, b"Pomodoro\x00", require_new=True)
-    for _, caption, _, _, label in home_items:
-        composer.put("Str ", caption, ("\u00a0" + label).encode("utf-8") + b"\x00", require_new=True)
-
-    # TCmd 0x2380 atom 1731: extend Clock visibility update (+86 B -> 308 B, disp 0x00CE -> 0x0124, stack=6)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, funcs = tcmd_parse(tcmd_blob)
-    anchor = tcmd_call(1730, tcmd_int(0x25F8))
-    extra = b"".join(
-        tcmd_call(
-            1729,
-            tcmd_int(home_caption - 0x10000),
-            tcmd_method(0x151, tcmd_int(key), owner=0x8C6, keep=True),
-        )
-        for key, _, home_caption, _, _ in home_items[:-1]
-    ) + tcmd_call(1730, tcmd_int(home_key))
-    if len(extra) != 86:
-        raise ValueError(f"Unexpected atom 1731 extra length {len(extra)} (expected 86)")
-
-    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
-    patched_1731 = False
-    for atom, argc, local, stack, code in funcs:
-        if atom == 1731:
-            if (
-                (argc, local, stack, len(code)) != (0, 0, 3, 222)
-                or code.count(anchor) != 1
-                or code[14:17] != b"\x07\x00\xce"
-                or code[220:] != b"\x43\x05"
-            ):
-                raise ValueError(
-                    f"Unexpected stock 1.4.1 TCmd atom 1731: hdr={(argc, local, stack, len(code))}, "
-                    f"hdr14={code[14:17].hex()}, tail={code[220:].hex()}"
-                )
-            patched_code = bytearray(code.replace(anchor, anchor + extra, 1))
-            struct.pack_into(">H", patched_code, 15, 206 + len(extra))
-            if len(patched_code) != 308:
-                raise ValueError(f"Unexpected patched atom 1731 length {len(patched_code)}")
-            code = bytes(patched_code)
-            stack = 6
-            patched_1731 = True
-        updated_funcs.append((atom, argc, local, stack, code))
-    if not patched_1731:
-        raise ValueError("Missing stock TCmd atom 1731")
-
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(tcmd_blob, max_atom, head, explicit_ids, footer, updated_funcs),
-    )
-
-    info = {
-        "feature": "clock_shortcuts",
-        "menus": menu_counts,
-        "tcmd_1731_len": 308,
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_media_actions_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Podcast & Audiobook Hold-Center View/Menu/Str/TCmd resources (0x6160..0x6168)."""
-    for tag, keys in (
-        ("View", range(0x6160, 0x6166)),
-        ("Menu", (0x6162, 0x6165)),
-        ("Str ", (0x6166, 0x6167, 0x6168)),
-    ):
-        for k in keys:
-            if composer.has_key(tag, k):
-                raise ValueError(f"media_actions resource {tag} 0x{k:04X} already allocated")
-    if "np_atoms" not in composer.meta or "np_screen_atom" not in composer.meta:
-        raise ValueError("media_actions requires np_actions resource state (np_atoms, np_screen_atom)")
-    np_parents = int(composer.meta["np_atoms"][4])
-    np_screen = int(composer.meta["np_screen_atom"])
-    with_otg = "otg_atoms" in composer.meta
-
-    # 1. Root View 0x250D + decoupled View 0x6160..0x6165
-    _append_root_view_row(composer, 0x2790, 0x6160)
-    root_rows = _append_root_view_row(composer, 0x2790, 0x6163)
-    _add_menu_screen_views(composer, 0x6160, 0x6161, 0x6162)
-    _add_menu_screen_views(composer, 0x6163, 0x6164, 0x6165)
-
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if (
-        len(v278d) != 84
-        or len(v278d_recs) != 1
-        or word(v278d_recs[0], 4) != 0x1780
-        or word(v278d_recs[0], 12) != 0xFF1E
-    ):
-        raise ValueError("Unexpected stock View 0x278D layout for media_actions")
-    composer.put("View", 0x6162, v278d, require_new=True)
-    composer.put("View", 0x6165, v278d, require_new=True)
-
-    # 2. TCmd 0x2380: dynamically allocate NP_BROWSE_PODCAST & NP_BROWSE_AUDIOBOOKS (+ MEDIA_SHOW if no otg_actions)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    base = max(max_atom, 2287)
-    np_browse_podcast = base
-    np_browse_audiobooks = base + 1
-
-    finish = b"\x43\x05"
-    cond_1 = tcmd_op(0x56, 0) + tcmd_int(1) + b"\x12"
-    then_1 = (
-        tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x260C))
-        + tcmd_method(0x6A, tcmd_int(3), tcmd_int(0x10), owner=0x8A9)
-        + tcmd_method(0x74, tcmd_sym(1951), owner=0x8A9)
-        + tcmd_method(0x78, tcmd_sym(1802), owner=0x8A9)
-    )
-    else_branch = cond_1 + tcmd_op(0x07, 3 + len(then_1)) + then_1
-
-    cond_2 = tcmd_op(0x56, 0) + tcmd_int(2) + b"\x12"
-    then_2 = (
-        tcmd_call(1751, tcmd_int(0x3300), tcmd_int(0x331F))
-        + tcmd_call(1953)
-        + tcmd_op(0x06, 3 + len(else_branch))
-    )
-    if_2_else_1 = cond_2 + tcmd_op(0x07, 3 + len(then_2)) + then_2 + else_branch
-
-    pod_body = (
-        tcmd_call(1720, tcmd_sym(np_parents))
-        + tcmd_method(0xE8, tcmd_int(-9), owner=0x8B9, keep=True)
-        + tcmd_op(0x57, 0)
-        + b"\x51"
-        + if_2_else_1
-    )
-    pod_code = (
-        tcmd_method(0xE8, tcmd_int(-8), owner=0x8B9, keep=True)
-        + tcmd_op(0x07, 3 + len(pod_body))
-        + pod_body
-        + finish
-    )
-    ab_code = (
-        tcmd_call(1720, tcmd_sym(np_parents))
-        + tcmd_method(0xE0, owner=0x8B9)
-        + tcmd_call(1918)
-        + finish
-    )
-
-    updated_funcs = list(orig_funcs)
-    added = [
-        (np_browse_podcast, 1, 1, 6, pod_code),
-        (np_browse_audiobooks, 1, 0, 6, ab_code),
-    ]
-    if not with_otg:
-        media_show = base + 2
-        rewritten_screen = _np_screen_bytecode(media_show, call_atom=True)
-        new_updated: list[tuple[int, int, int, int, bytes]] = []
-        rewrote_screen = False
-        for atom, argc, local, stack, code in updated_funcs:
-            if atom == np_screen:
-                code = rewritten_screen
-                rewrote_screen = True
-            new_updated.append((atom, argc, local, stack, code))
-        if not rewrote_screen:
-            raise ValueError(f"Missing NP_SCREEN atom {np_screen} in TCmd 0x2380")
-        updated_funcs = new_updated
-        show_code = (
-            tcmd_call(1718, tcmd_method(0xE8, tcmd_int(-5), owner=0x8B9, keep=True), keep=True)
-            + b"\x05"
-        )
-        added.append((media_show, 0, 0, 6, show_code))
-        media_atoms: tuple[int, ...] = (np_browse_podcast, np_browse_audiobooks, media_show)
-    else:
-        media_atoms = (np_browse_podcast, np_browse_audiobooks)
-
-    composer.meta["media_atoms"] = media_atoms
-    new_max_atom = media_atoms[-1] + 1
-    new_explicit = explicit_ids + media_atoms
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(tcmd_blob, new_max_atom, head, new_explicit, footer, updated_funcs + added),
-    )
-
-    # 3. Menu 0x6162 (Podcast) & Menu 0x6165 (Audiobook) via dynamic word(row, 24) lookup
-    music_rows = pixo_records(composer.get("Menu", 0x25EE))
-    if not music_rows:
-        raise ValueError("Empty stock Menu 0x25EE")
-    settings_rows = pixo_records(composer.get("Menu", 0x278D))
-    clock_rows = pixo_records(composer.get("Menu", 0x4581))
-
-    def find_row_by_prop(rows: list[bytes], prop_id: int, label: str) -> bytes:
-        matches = [r for r in rows if len(r) == 40 and word(r, 24) == prop_id]
-        if len(matches) != 1:
-            raise ValueError(f"Expected 1 {label} row with prop 0x{prop_id:04X}, found {len(matches)}")
-        return matches[0]
-
-    rep_src = bytearray(find_row_by_prop(settings_rows, 0x27B9, "Menu 0x278D Repeat"))
-    if (word(rep_src, 4), word(rep_src, 12), word(rep_src, 28)) != (0x26, 2007 * 4 + 2, 0x2780):
-        raise ValueError("Unexpected Menu 0x278D Repeat template row")
-    for off, val in ((4, 0x22), (16, 0), (20, 0x6168), (24, 0x6168), (32, 0x6168)):
-        struct.pack_into("<I", rep_src, off, val)
-    rep_one_row = bytes(rep_src)
-
-    ab_speed_src = bytearray(find_row_by_prop(settings_rows, 0x27AB, "Menu 0x278D Audiobooks"))
-    if (word(ab_speed_src, 4), word(ab_speed_src, 12), word(ab_speed_src, 16), word(ab_speed_src, 28)) != (
-        0x26,
-        2011 * 4 + 2,
-        0xFFA3,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Menu 0x278D Audiobooks speed row")
-    struct.pack_into("<I", ab_speed_src, 4, 0x22)
-    struct.pack_into("<H", ab_speed_src, 22, 0)
-    ab_speed_row = bytes(ab_speed_src)
-
-    sleep_src = bytearray(find_row_by_prop(clock_rows, 0x27D9, "Menu 0x4581 Sleep Timer"))
-    if (word(sleep_src, 4), word(sleep_src, 12), word(sleep_src, 16), word(sleep_src, 28)) != (
-        0x26,
-        2012 * 4 + 2,
-        0xFF72,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Menu 0x4581 Sleep Timer row")
-    struct.pack_into("<I", sleep_src, 4, 0x22)
-    struct.pack_into("<H", sleep_src, 22, 0)
-    sleep_row = bytes(sleep_src)
-
-    m6162_rows = [
-        _make_action_row(music_rows[0], np_browse_podcast, 0x6166),
-        rep_one_row,
-        sleep_row,
-    ]
-    m6165_rows = [
-        _make_action_row(music_rows[0], np_browse_audiobooks, 0x6167),
-        ab_speed_row,
-        rep_one_row,
-        sleep_row,
-    ]
-    composer.put("Menu", 0x6162, struct.pack("<I", len(m6162_rows)) + b"".join(m6162_rows), require_new=True)
-    composer.put("Menu", 0x6165, struct.pack("<I", len(m6165_rows)) + b"".join(m6165_rows), require_new=True)
-
-    for key, text in (
-        (0x6166, b"Browse Podcast\x00"),
-        (0x6167, b"Browse Audiobooks\x00"),
-        (0x6168, b"Repeat One\x00"),
-    ):
-        composer.put("Str ", key, text, require_new=True)
-
-    info = {
-        "feature": "media_actions",
-        "root_view_rows": root_rows,
-        "views": ["0x6160", "0x6161", "0x6162", "0x6163", "0x6164", "0x6165"],
-        "menus": ["0x6162", "0x6165"],
-        "tcmd_atoms": list(media_atoms),
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_skip_guard_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Podcast Skip submenu (0x617E/0x617F) and optional Hold-Center skip rows."""
-    for k in range(0x6178, 0x6180):
-        if any(composer.has_key(tag, k) for tag in ("View", "Menu", "Str ")):
-            raise ValueError(f"skip_guard key 0x{k:04X} already allocated")
-
-    # 1. Root View 0x250D + View 0x617F (screen container from View 0x261A) + View 0x617E
-    root_rows = _append_root_view_row(composer, 0x2790, 0x617F)
-    v261a = bytearray(composer.get("View", 0x261A))
-    if (
-        len(v261a) != 96
-        or word(v261a, 0) != 1
-        or word(v261a, 8) != 0x1800
-        or struct.unpack_from("<3I", v261a, 32) != (0, 0x80000002, 1)
-    ):
-        raise ValueError("Unexpected stock View 0x261A layout for skip_guard")
-    struct.pack_into("<II", v261a, 16, 0x617E, 0xFFFFFFFF)
-    composer.put("View", 0x617F, bytes(v261a), require_new=True)
-
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if (
-        len(v278d) != 84
-        or len(v278d_recs) != 1
-        or word(v278d_recs[0], 4) != 0x1780
-        or word(v278d_recs[0], 12) != 0xFF1E
-    ):
-        raise ValueError("Unexpected stock View 0x278D layout for skip_guard")
-    composer.put("View", 0x617E, v278d, require_new=True)
-
-    # 2. TCmd 0x2380: dynamically allocate skip_open / skip_screen after max_atom (>= 2287)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    skip_base = max(max_atom, 2287)
-    skip_open, skip_screen = skip_base, skip_base + 1
-    composer.meta["skip_atoms"] = (skip_open, skip_screen)
-
-    opening = (
-        tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x617E))
-        + tcmd_method(0x74, tcmd_sym(skip_screen), owner=0x8A9)
-        + tcmd_call(1802)
-        + b"\x43\x05"
-    )
-    screen = (
-        tcmd_call(1744)
-        + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
-        + tcmd_call(1718, tcmd_int(0x617F))
-        + b"\x43\x05"
-    )
-    added = [
-        (skip_open, 1, 0, 4, opening),
-        (skip_screen, 1, 0, 4, screen),
-    ]
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(
-            tcmd_blob,
-            skip_screen + 1,
-            head,
-            explicit_ids + (skip_open, skip_screen),
-            footer,
-            list(orig_funcs) + added,
-        ),
-    )
-
-    # 3. Menu 0x617E (2 inline-cycling rows) + Settings Menu 0x278D chevron row after Audiobooks
-    rows = pixo_records(composer.get("Menu", 0x278D))
-    ab_idxs = [i for i, r in enumerate(rows) if len(r) == 40 and word(r, 24) == 0x27AB]
-    repeat_matches = [r for r in rows if len(r) == 40 and word(r, 24) == 0x27B9]
-    mainmenu_matches = [
-        r for r in rows if len(r) == 40 and word(r, 24) == 0x278F and word(r, 28) == 0x2780
-    ]
-    if len(ab_idxs) != 1 or len(repeat_matches) != 1 or len(mainmenu_matches) != 1:
-        raise ValueError(
-            f"Unexpected Settings Menu 0x278D layout (audiobooks={ab_idxs}, repeat={len(repeat_matches)}, main={len(mainmenu_matches)})"
-        )
-    template = repeat_matches[0]
-    if (word(template, 4), word(template, 8), word(template, 12), word(template, 28)) != (
-        0x26,
-        0x1B42,
-        2007 * 4 + 2,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
-
-    sub_rows = []
-    for key in (0x6178, 0x6179):
-        row = bytearray(template)
-        for off, val in ((16, 0), (20, key), (24, key), (32, key)):
-            struct.pack_into("<I", row, off, val)
-        sub_rows.append(bytes(row))
-    composer.put("Menu", 0x617E, struct.pack("<I", len(sub_rows)) + b"".join(sub_rows), require_new=True)
-
-    chev_row = bytearray(mainmenu_matches[0])
-    for off, val in ((4, 0x22), (12, skip_open * 4 + 2), (16, 0), (20, 0x617E), (32, 0x617E)):
-        struct.pack_into("<I", chev_row, off, val)
-    insert_at = ab_idxs[0] + 1
-    new_rows = rows[:insert_at] + [bytes(chev_row)] + rows[insert_at:]
-    composer.put("Menu", 0x278D, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
-
-    # 4. Conditional Hold-Center integration (Menu 0x6162 Podcast & Menu 0x6165 Audiobook)
-    hc_menus: dict[str, int] = {}
-    if "media_actions" in composer.meta.get("enabled_features", ()):
-        for mid in (0x6162, 0x6165):
-            mrows = pixo_records(composer.get("Menu", mid))
-            rep_idxs = [i for i, r in enumerate(mrows) if len(r) == 40 and word(r, 24) == 0x6168]
-            if len(rep_idxs) != 1:
-                raise ValueError(f"Expected 1 Repeat One row (0x6168) in Menu 0x{mid:04X}, found {rep_idxs}")
-            rep_tpl = mrows[rep_idxs[0]]
-            if (word(rep_tpl, 4), word(rep_tpl, 8), word(rep_tpl, 12), word(rep_tpl, 28)) != (
-                0x22,
-                0x1B42,
-                2007 * 4 + 2,
-                0x2780,
-            ):
-                raise ValueError(f"Unexpected Repeat One template row in Menu 0x{mid:04X}")
-            ins = []
-            for key in (0x6178, 0x6179):
-                r = bytearray(rep_tpl)
-                for off, val in ((16, 0), (20, key), (24, key), (32, key)):
-                    struct.pack_into("<I", r, off, val)
-                ins.append(bytes(r))
-            ri = rep_idxs[0] + 1
-            mrows2 = mrows[:ri] + ins + mrows[ri:]
-            composer.put("Menu", mid, struct.pack("<I", len(mrows2)) + b"".join(mrows2))
-            hc_menus[f"0x{mid:04X}"] = len(mrows2)
-
-    # 5. MAIN Str resources 0x6178..0x617E
-    for key, text in (
-        (0x6178, b"Skip Back\x00"),
-        (0x6179, b"Skip Forward\x00"),
-        (0x617A, b"10s\x00"),
-        (0x617B, b"15s\x00"),
-        (0x617C, b"30s\x00"),
-        (0x617D, b"60s\x00"),
-        (0x617E, b"Podcast Skip\x00"),
-    ):
-        composer.put("Str ", key, text, require_new=True)
-
-    info = {
-        "feature": "skip_guard",
-        "root_view_rows": root_rows,
-        "views": ["0x617E", "0x617F"],
-        "menus": ["0x278D", "0x617E"] + list(hc_menus),
-        "menu_278d_row_index": insert_at,
-        "menu_278d_rows": len(new_rows),
-        "hold_center_menus": hc_menus,
-        "tcmd_atoms": [skip_open, skip_screen],
-        "str_ids": ["0x6178", "0x6179", "0x617A", "0x617B", "0x617C", "0x617D", "0x617E"],
     }
     composer.change_log.append(info)
     return info
@@ -2828,6 +1702,181 @@ def mutate_queue_actions_resources(composer: PixoResourceComposer) -> dict:
         "menus": ["0x6192", "0x6195", "0x61A2"],
         "tcmd_rewrites": [1946],
         "tcmd_atoms": [qa_album_screen, qa_play_last],
+    }
+    composer.change_log.append(info)
+    return info
+
+
+def mutate_playlist_actions_resources(composer: PixoResourceComposer) -> dict:
+    """Compose Music->Playlists Hold-Center Options action sheet (0x619B..0x619C) & Atom 1909."""
+    for k in range(0x619B, 0x61A0):
+        for tag in ("View", "Menu", "Str "):
+            if composer.has_key(tag, k):
+                raise ValueError(f"playlist_actions key {tag} 0x{k:04X} already allocated")
+    if "play_next_atoms" not in composer.meta:
+        raise ValueError("playlist_actions requires play_next resource state (play_next_atoms)")
+    pn_screen = composer.meta["play_next_atoms"][0]
+
+    # 1. Menu 0x619B (2 rows: Play Next, Play Last — omitting Add to On-The-Go for active OTG row)
+    m6192_rows = pixo_records(composer.get("Menu", 0x6192))
+    if len(m6192_rows) != 3:
+        raise ValueError(f"Expected 3-row Menu 0x6192 for playlist_actions, found {len(m6192_rows)}")
+    composer.put("Menu", 0x619B, struct.pack("<I", 2) + m6192_rows[0] + m6192_rows[1], require_new=True)
+
+    # 2. Root View 0x250D + Views 0x619C (clone of 0x261A) & 0x619B (clone of 0x278D)
+    root_rows = _append_root_view_row(composer, 0x2790, 0x619C)
+    v261a = bytearray(composer.get("View", 0x261A))
+    if (
+        len(v261a) != 96
+        or word(v261a, 0) != 1
+        or word(v261a, 8) != 0x1800
+        or struct.unpack_from("<3I", v261a, 32) != (0, 0x80000002, 1)
+    ):
+        raise ValueError("Unexpected stock View 0x261A layout for playlist_actions")
+    struct.pack_into("<II", v261a, 16, 0x619B, 0xFFFFFFFF)
+    composer.put("View", 0x619C, bytes(v261a), require_new=True)
+
+    v278d = composer.get("View", 0x278D)
+    v278d_recs = pixo_records(v278d)
+    if (
+        len(v278d) != 84
+        or len(v278d_recs) != 1
+        or len(v278d_recs[0]) != 80
+        or word(v278d_recs[0], 4) != 0x1780
+        or word(v278d_recs[0], 12) != 0xFF1E
+    ):
+        raise ValueError("Unexpected stock View 0x278D layout for playlist_actions")
+    composer.put("View", 0x619B, v278d, require_new=True)
+
+    # 2b. Artist Options sheet: Menu/View 0x619D (Play Artist Next / Last, Add to On-The-Go)
+    #     shown by container View 0x619E.
+    m61a2_rows = pixo_records(composer.get("Menu", 0x61A2))
+    if len(m61a2_rows) not in (3, 4):
+        raise ValueError(f"Unexpected album Options Menu 0x61A2 ({len(m61a2_rows)} rows)")
+    artist_rows = [
+        _make_action_row(m6192_rows[0], (word(m61a2_rows[0], 12) - 2) // 4, 0x619E),
+        _make_action_row(m6192_rows[0], (word(m61a2_rows[1], 12) - 2) // 4, 0x619F),
+        m61a2_rows[-1],
+    ]
+    composer.put("Menu", 0x619D, struct.pack("<I", 3) + b"".join(artist_rows), require_new=True)
+    _append_root_view_row(composer, 0x2790, 0x619E)
+    v619e = bytearray(composer.get("View", 0x261A))
+    struct.pack_into("<II", v619e, 16, 0x619D, 0xFFFFFFFF)
+    composer.put("View", 0x619E, bytes(v619e), require_new=True)
+    composer.put("View", 0x619D, v278d, require_new=True)
+    composer.put("Str ", 0x619E, b"Play Artist Next\x00", require_new=True)
+    composer.put("Str ", 0x619F, b"Play Artist Last\x00", require_new=True)
+
+    # 3. TCmd 0x2380: allocate pa_otg_pl_screen and rewrite Atom 1909 (0x0775)
+    tcmd_blob = composer.get("TCmd", 0x2380)
+    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
+    pa_otg_pl_screen = max(max_atom, 2287)
+    pa_artist_screen = pa_otg_pl_screen + 1
+    composer.meta["playlist_actions_atoms"] = (pa_otg_pl_screen, pa_artist_screen)
+
+    finish = b"\x43\x05"
+    title = lambda key: tcmd_call(1751, tcmd_int(0x80), tcmd_int(key))
+    sel_ee = lambda arg, keep=False: tcmd_method(0xEE, arg, owner=0x8B9, keep=keep)
+    read_selected_row = (
+        tcmd_method(0xA8, owner=0x8AA, keep=True) + tcmd_op(0x57, 0) + b"\x51"
+    )
+    cond_ge0 = tcmd_op(0x56, 0) + b"\x3e\x17"
+    encoded_pl = tcmd_int(0x4000) + tcmd_int(12) + b"\x18\x22" + tcmd_op(0x56, 0) + b"\x1c"
+    stage_call = sel_ee(encoded_pl, keep=True) + tcmd_op(0x57, 1) + b"\x51"
+    push_pn = tcmd_method(0x74, tcmd_sym(pn_screen), owner=0x8A9)
+    push_otg = tcmd_method(0x74, tcmd_sym(pa_otg_pl_screen), owner=0x8A9)
+    then_otg = push_otg + tcmd_op(0x06, 3 + len(push_pn))
+    choose_screen = (
+        tcmd_op(0x56, 1)
+        + tcmd_int(2)
+        + b"\x12"
+        + tcmd_op(0x07, 3 + len(then_otg))
+        + then_otg
+        + push_pn
+    )
+    open_seq = title(0x6190) + choose_screen + tcmd_call(1802)
+    stage_and_open = stage_call + tcmd_op(0x56, 1) + tcmd_op(0x07, 3 + len(open_seq)) + open_seq
+    bind_release_noop = tcmd_method(0x68, tcmd_int(3), tcmd_int(0x6F), tcmd_sym(1740), owner=0x8A9)
+    new_1909 = (
+        read_selected_row
+        + cond_ge0
+        + tcmd_op(0x07, 3 + len(stage_and_open))
+        + stage_and_open
+        + bind_release_noop
+        + finish
+    )
+
+    # Artists list Hold-Center (stock atom 1962: add the artist to On-The-Go) -> Options sheet.
+    encoded_artist = tcmd_int(0x4800) + tcmd_int(12) + b"\x18\x22" + tcmd_op(0x56, 0) + b"\x1c"
+    artist_open = (
+        title(0x6190)
+        + tcmd_method(0x74, tcmd_sym(pa_artist_screen), owner=0x8A9)
+        + tcmd_call(1802)
+    )
+    artist_stage = sel_ee(encoded_artist, keep=True) + tcmd_op(0x07, 3 + len(artist_open)) + artist_open
+    artist_inner = (
+        read_selected_row
+        + tcmd_op(0x56, 0)
+        + b"\x3c\x00\x01\x13"
+        + tcmd_op(0x07, 3 + len(artist_stage))
+        + artist_stage
+    )
+    new_1962 = (
+        tcmd_method(0x11D, owner=0x8B9, keep=True)
+        + tcmd_op(0x07, 3 + len(artist_inner))
+        + artist_inner
+        + bind_release_noop
+        + finish
+    )
+
+    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
+    rewrote_1909 = False
+    rewrote_1962 = False
+    for atom, argc, local, stack, code in orig_funcs:
+        if atom == 1962:
+            if (argc, local, stack, len(code)) != (1, 2, 5, 112) or code[110:] != finish:
+                raise ValueError(
+                    f"Unexpected stock Artist-list TCmd atom 1962 header/size: {(argc, local, stack, len(code))}"
+                )
+            updated_funcs.append((atom, 1, 2, 6, new_1962))
+            rewrote_1962 = True
+        elif atom == 1909:
+            if (argc, local, stack, len(code)) != (1, 2, 5, 116) or code[114:] != finish:
+                raise ValueError(
+                    f"Unexpected stock Playlist-list TCmd atom 1909 header/size: {(argc, local, stack, len(code))}"
+                )
+            updated_funcs.append((atom, 1, 2, 6, new_1909))
+            rewrote_1909 = True
+        else:
+            updated_funcs.append((atom, argc, local, stack, code))
+    if not rewrote_1909 or not rewrote_1962:
+        raise ValueError("Missing stock Playlist-list atom 1909 or Artist-list atom 1962")
+
+    added = [
+        (pa_otg_pl_screen, 1, 0, 6, _np_screen_bytecode(0x619C, call_atom=False)),
+        (pa_artist_screen, 1, 0, 6, _np_screen_bytecode(0x619E, call_atom=False)),
+    ]
+    new_explicit = explicit_ids + (pa_otg_pl_screen, pa_artist_screen)
+    composer.put(
+        "TCmd",
+        0x2380,
+        tcmd_serialize(
+            tcmd_blob,
+            pa_artist_screen + 1,
+            head,
+            new_explicit,
+            footer,
+            updated_funcs + added,
+        ),
+    )
+
+    info = {
+        "feature": "playlist_actions",
+        "root_view_rows": root_rows,
+        "views": ["0x619B", "0x619C"],
+        "menus": ["0x619B"],
+        "tcmd_rewrites": [1909],
+        "tcmd_atoms": [pa_otg_pl_screen],
     }
     composer.change_log.append(info)
     return info
@@ -3340,185 +2389,10 @@ def mutate_header_battery_resources(
     return info
 
 
-def mutate_sleep_eot_resources(composer: PixoResourceComposer) -> dict:
-    """Insert Str/Menu 0x61C0 ('End of Track') into Menu 0xFFFFFF72[1] and rewrite TCmd Atom 1982."""
-    for k in range(0x61C0, 0x61C8):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"sleep_eot key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"sleep_eot locale {code!r} Str 0x{k:04X} already allocated")
-
-    # 1. MAIN Str 0x61C0
-    composer.put("Str ", 0x61C0, b"End of Track\x00", require_new=True)
-
-    # 2. Menu 0xFFFFFF72 (Sleep Timer submenu): insert Row [1] 0x61C0 between Off (0x27DA) and 15m (0x27DB)
-    menu = composer.get("Menu", 0xFFFFFF72)
-    rows = pixo_records(menu)
-    if len(menu) != 244 or len(rows) != 6:
-        raise ValueError(f"Unexpected stock Menu 0xFFFFFF72 layout (len={len(menu)}, count={len(rows)})")
-    if struct.unpack("<10I", rows[0]) != (
-        0x24,
-        0x26,
-        0x1B42,
-        2019 * 4 + 2,
-        0,
-        0x0307FF71,
-        0x27DA,
-        0x2780,
-        0xFF71,
-        0,
-    ):
-        raise ValueError("Unexpected stock Menu 0xFFFFFF72[0] (Off) row")
-    if struct.unpack("<10I", rows[1]) != (
-        0x24,
-        0x26,
-        0x1B42,
-        2019 * 4 + 2,
-        0,
-        0x0308FF70,
-        0x27DB,
-        0x2780,
-        0xFF70,
-        0,
-    ):
-        raise ValueError("Unexpected stock Menu 0xFFFFFF72[1] (15 Minutes) row")
-
-    eot_row = bytearray(rows[0])
-    for off in (20, 24, 32):
-        struct.pack_into("<I", eot_row, off, 0x000061C0)
-    new_rows = [rows[0], bytes(eot_row)] + rows[1:]
-    new_menu = struct.pack("<I", len(new_rows)) + b"".join(new_rows)
-    if len(new_rows) != 7 or len(new_menu) != 284:
-        raise ValueError(f"Unexpected mutated Menu 0xFFFFFF72 size {len(new_menu)} ({len(new_rows)} rows)")
-    composer.put("Menu", 0xFFFFFF72, new_menu)
-
-    # 3. Rewrite TCmd 0x2380 Atom 1982 in-place (0 new explicit atoms; Off & 0x61C0 -> 0xFFFF)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-
-    cases = ((0x27DB, 15), (0x27DC, 30), (0x27DD, 60), (0x27DE, 90), (0x27DF, 120))
-    case_bytes = bytearray()
-    for idx, (prid, mins) in enumerate(cases):
-        push_val = tcmd_int(mins)
-        jmp_join = tcmd_op(0x06, 6 + 16 * (len(cases) - 1 - idx))
-        then_part = push_val + jmp_join
-        case_bytes.extend(
-            tcmd_op(0x56, 0)
-            + tcmd_int(prid)
-            + b"\x12"
-            + tcmd_op(0x07, 3 + len(then_part))
-            + then_part
-        )
-    new_1982 = (
-        tcmd_method(0x13F, tcmd_int(0x27D9), tcmd_int(0x2780), owner=0x8C6, keep=True)
-        + tcmd_op(0x57, 0)
-        + b"\x02"
-        + tcmd_sym(0x8B8)
-        + tcmd_op(0x35, 0x00D2)
-        + b"\x39"
-        + bytes(case_bytes)
-        + tcmd_op(0x58, 0xFFFF)
-        + tcmd_op(0x3A, 1)
-        + b"\x02\x43\x05"
-    )
-    if len(new_1982) != 116:
-        raise ValueError(f"Unexpected rewritten Atom 1982 size {len(new_1982)} != 116")
-
-    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
-    rewrote_1982 = False
-    for atom, argc, local, stack, code in orig_funcs:
-        if atom == 1982:
-            if (argc, local, stack, len(code)) != (1, 2, 4, 154):
-                raise ValueError(f"Unexpected stock TCmd Atom 1982 header/size: {(argc, local, stack, len(code))}")
-            updated_funcs.append((atom, 1, 1, 4, new_1982))
-            rewrote_1982 = True
-        else:
-            updated_funcs.append((atom, argc, local, stack, code))
-    if not rewrote_1982:
-        raise ValueError("Missing stock TCmd Atom 1982")
-
-    new_tcmd = tcmd_serialize(tcmd_blob, max_atom, head, explicit_ids, footer, updated_funcs)
-    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
-    composer.put("TCmd", 0x2380, new_tcmd)
-
-    info = {
-        "feature": "sleep_eot",
-        "menu": "0xFFFFFF72",
-        "menu_rows": len(new_rows),
-        "str_id": "0x61C0",
-        "tcmd_rewrites": [1982],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_media_restart_resources(composer: PixoResourceComposer) -> dict:
-    """Prepend Row [0] ('Start Over', 0x61D0 -> mr_restart) to Spoken-Word menus (0x6162, 0x6165)."""
-    for k in range(0x61D0, 0x61D4):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"media_restart key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"media_restart locale {code!r} Str 0x{k:04X} already allocated")
-
-    composer.put("Str ", 0x61D0, b"Start Over\x00", require_new=True)
-
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    mr_restart = max(max_atom, 2287)
-    composer.meta["mr_restart_atom"] = mr_restart
-
-    mr_code = (
-        tcmd_method(0xE6, tcmd_int(-4), owner=0x8B9)
-        + tcmd_call(1712, b"\x42")
-        + b"\x43\x05"
-    )
-    if len(mr_code) != 26:
-        raise ValueError(f"Unexpected mr_restart bytecode length {len(mr_code)} != 26")
-
-    new_tcmd = tcmd_serialize(
-        tcmd_blob,
-        mr_restart + 1,
-        head,
-        explicit_ids + (mr_restart,),
-        footer,
-        list(orig_funcs) + [(mr_restart, 1, 0, 4, mr_code)],
-    )
-    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
-    composer.put("TCmd", 0x2380, new_tcmd)
-
-    music_rows = pixo_records(composer.get("Menu", 0x25EE))
-    if not music_rows:
-        raise ValueError("Empty stock Menu 0x25EE")
-    start_over_row = _make_action_row(music_rows[0], mr_restart, 0x61D0)
-
-    if not composer.has_key("Menu", 0x6162):
-        raise ValueError("media_restart requires media_actions Menu 0x6162")
-    updated_menus: dict[str, int] = {}
-    for mid in (0x6162, 0x6165):
-        if composer.has_key("Menu", mid):
-            mrows = pixo_records(composer.get("Menu", mid))
-            insert_at = 1 if (mrows and word(mrows[0], 20) == 0x61F3) else 0
-            new_mrows = mrows[:insert_at] + [start_over_row] + mrows[insert_at:]
-            composer.put("Menu", mid, struct.pack("<I", len(new_mrows)) + b"".join(new_mrows))
-            updated_menus[f"0x{mid:04X}"] = len(new_mrows)
-
-    info = {
-        "feature": "media_restart",
-        "menus": updated_menus,
-        "str_ids": ["0x61D0"],
-        "tcmd_atoms": [mr_restart],
-    }
-    composer.change_log.append(info)
-    return info
-
-
 def mutate_jack_resume_resources(composer: PixoResourceComposer) -> dict:
-    """Insert Str 0x61D4..0x61D6 and Settings Menu 0x278D 'Jack Mode' row after Sound Check."""
-    for k in range(0x61D4, 0x61E0):
+    """Insert Str 0x61DC..0x61DE (moved from upstream's 0x61D4..0x61D6, which the lite
+    Music Menu props 0x61D0..0x61D9 now occupy) and Settings Menu 0x278D 'Jack Mode' row after Sound Check."""
+    for k in range(0x61DC, 0x61DF):
         for tag in composer.headers:
             if composer.has_key(tag, k):
                 raise ValueError(f"jack_resume key {tag} 0x{k:04X} already allocated")
@@ -3547,16 +2421,16 @@ def mutate_jack_resume_resources(composer: PixoResourceComposer) -> dict:
         raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
 
     jr_row = bytearray(template)
-    for off, val in ((16, 0), (20, 0x61D4), (24, 0x61D4), (32, 0x61D4)):
+    for off, val in ((16, 0), (20, 0x61DC), (24, 0x61DC), (32, 0x61DC)):
         struct.pack_into("<I", jr_row, off, val)
     insert_at = sc_idxs[0] + 1
     new_rows = rows[:insert_at] + [bytes(jr_row)] + rows[insert_at:]
     composer.put("Menu", 0x278D, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
 
     for key, text in (
-        (0x61D4, b"Jack Mode\x00"),
-        (0x61D5, b"Pause\x00"),
-        (0x61D6, b"Resume\x00"),
+        (0x61DC, b"Jack Mode\x00"),
+        (0x61DD, b"Pause\x00"),
+        (0x61DE, b"Resume\x00"),
     ):
         composer.put("Str ", key, text, require_new=True)
 
@@ -3565,37 +2439,7 @@ def mutate_jack_resume_resources(composer: PixoResourceComposer) -> dict:
         "menu": "0x278D",
         "row_index": insert_at,
         "menu_rows": len(new_rows),
-        "str_ids": ["0x61D4", "0x61D5", "0x61D6"],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_np_spoken_meta_resources(composer: PixoResourceComposer) -> dict:
-    """Emit MAIN Str 0x61C8..0x61CE for np_spoken_meta (zero View/Menu/TCmd mutations)."""
-    for k in range(0x61C8, 0x61D0):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"np_spoken_meta key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"np_spoken_meta locale {code!r} Str 0x{k:04X} already allocated")
-
-    entries = (
-        (0x61C8, b"%M %D, %Y\x00"),
-        (0x61C9, b"Ch. %u of %u\x00"),
-        (0x61CA, b"Ch. %u/%u\x00"),
-        (0x61CB, b"Part %u of %u\x00"),
-        (0x61CC, b"Chapter %u of %u\x00"),
-        (0x61CD, b"Disc %u of %u\x00"),
-        (0x61CE, b"Pt. %u/%u\x00"),
-    )
-    for key, blob in entries:
-        composer.put("Str ", key, blob, require_new=True)
-
-    info = {
-        "feature": "np_spoken_meta",
-        "str_ids": [f"0x{key:04X}" for key, _ in entries],
+        "str_ids": ["0x61DC", "0x61DD", "0x61DE"],
     }
     composer.change_log.append(info)
     return info
@@ -3807,6 +2651,852 @@ def mutate_artist_chrono_resources(composer: PixoResourceComposer) -> dict:
     return info
 
 
+COMPILATIONS_STR = 0x61C3  # label, Settings prop id and list title
+COMPILATIONS_MAIN = 0x61C7  # Main Menu row label / id and its Settings -> Main Menu prop
+COMPILATIONS_MAIN_LABEL = 0x61C8  # indented label inside Settings -> Main Menu
+
+
+HOLD_MENU_PROP = 0x61C9  # Settings -> Hold Menu (prefs[0xB39] bit 1, 1 = Off)
+HOLD_MENU_STOCK_CODE = bytes.fromhex("3b08b83500cb395400003a0001024305")
+
+
+def _add_settings_option_row(composer: PixoResourceComposer, template_row: bytes, prop: int, label: bytes) -> int:
+    """Insert an On/Off row for a compilations.c option prop before Backlight Timer."""
+    for tag in ("View", "Menu", "Str "):
+        if composer.has_key(tag, prop):
+            raise ValueError(f"option key {tag} 0x{prop:04X} already allocated")
+    composer.put("Str ", prop, label + b"\x00", require_new=True)
+    rows = pixo_records(composer.get("Menu", 0x278D))
+    bl_idxs = [
+        i
+        for i, r in enumerate(rows)
+        if len(r) == 40 and word(r, 24) == 0x27A3 and word(r, 32) == 0x0000FFAB
+    ]
+    if len(bl_idxs) != 1:
+        raise ValueError(f"Unexpected Settings Menu 0x278D layout for option 0x{prop:04X}")
+    row = bytearray(template_row)
+    for off, val in ((16, 0), (20, prop), (24, prop), (32, prop)):
+        struct.pack_into("<I", row, off, val)
+    rows = rows[: bl_idxs[0]] + [bytes(row)] + rows[bl_idxs[0] :]
+    composer.put("Menu", 0x278D, struct.pack("<I", len(rows)) + b"".join(rows))
+    return bl_idxs[0]
+
+
+def _add_hold_menu_setting(composer: PixoResourceComposer, template_row: bytes) -> bool:
+    """Gate hold_menu's atom 1972 on Settings -> Hold Menu; no-op when hold_menu is not built."""
+    tcmd_blob = composer.get("TCmd", 0x2380)
+    max_atom, head, _, _, explicit_ids, footer, funcs = tcmd_parse(tcmd_blob)
+    new_funcs: list[tuple[int, int, int, int, bytes]] = []
+    patched = False
+    for atom, argc, local, stack, code in funcs:
+        if atom == 1972 and code != HOLD_MENU_STOCK_CODE:
+            body = code[:-1] if code.endswith(b"\x43\x05\x00") else code
+            if not body.endswith(b"\x43\x05") or HOLD_MENU_STOCK_CODE not in body:
+                raise ValueError(f"Unexpected hold_menu atom 1972 bytecode: {code.hex()}")
+            code = (
+                tcmd_method(0xE6, tcmd_int(-16), owner=0x8B9, keep=True)
+                + tcmd_op(0x07, 3 + len(body))
+                + body
+                + HOLD_MENU_STOCK_CODE
+            )
+            code += bytes(len(code) % 2)
+            stack = max(stack, 6)
+            patched = True
+        new_funcs.append((atom, argc, local, stack, code))
+    if not patched:
+        return False
+    new_tcmd = tcmd_serialize(tcmd_blob, max_atom, head, explicit_ids, footer, new_funcs)
+    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
+    composer.put("TCmd", 0x2380, new_tcmd)
+    _add_settings_option_row(composer, template_row, HOLD_MENU_PROP, b"Hold Menu")
+    return True
+
+
+def mutate_artists_comp_resources(composer: PixoResourceComposer) -> dict:
+    """Add Settings -> Compilations (0x61C3), the script that opens the Compilations list and
+    its Main Menu row. The Music menu row is added by mutate_lite_menus.
+    """
+    for k in (
+        COMPILATIONS_STR,
+        COMPILATIONS_MAIN,
+        COMPILATIONS_MAIN_LABEL,
+    ):
+        for tag in ("View", "Menu", "Str "):
+            if composer.has_key(tag, k):
+                raise ValueError(f"artists_comp key {tag} 0x{k:04X} already allocated")
+    composer.put("Str ", COMPILATIONS_STR, b"Compilations\x00", require_new=True)
+
+    # 1. Settings Menu 0x278D: On/Off toggle row before Backlight Timer.
+    rows = pixo_records(composer.get("Menu", 0x278D))
+    bl_idxs = [
+        i
+        for i, r in enumerate(rows)
+        if len(r) == 40 and word(r, 24) == 0x27A3 and word(r, 32) == 0x0000FFAB
+    ]
+    repeat_matches = [r for r in rows if len(r) == 40 and word(r, 24) == 0x27B9]
+    if len(bl_idxs) != 1 or len(repeat_matches) != 1:
+        raise ValueError(
+            f"Unexpected Settings Menu 0x278D layout for artists_comp (backlight={bl_idxs}, repeat={len(repeat_matches)})"
+        )
+    template = repeat_matches[0]
+    if (word(template, 4), word(template, 8), word(template, 12), word(template, 28)) != (
+        0x26,
+        0x1B42,
+        2007 * 4 + 2,
+        0x2780,
+    ):
+        raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
+    comp_row = bytearray(template)
+    for off, val in ((16, 0), (20, COMPILATIONS_STR), (24, COMPILATIONS_STR), (32, COMPILATIONS_STR)):
+        struct.pack_into("<I", comp_row, off, val)
+    insert_at = bl_idxs[0]
+    new_rows = rows[:insert_at] + [bytes(comp_row)] + rows[insert_at:]
+    composer.put("Menu", 0x278D, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
+
+    # 2. TCmd: the script that opens the Compilations album list.
+    tcmd_blob = composer.get("TCmd", 0x2380)
+    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
+    comp_open = max(max_atom, 2287)
+    show_albums = (
+        tcmd_call(1751, tcmd_int(0x80), tcmd_int(COMPILATIONS_STR)) + tcmd_call(1942)
+    )
+    open_code = (
+        tcmd_method(0xE6, tcmd_int(-5), owner=0x8B9, keep=True)
+        + tcmd_op(0x07, 3 + len(show_albums))
+        + show_albums
+        + b"\x43\x05"
+    )
+    new_tcmd = tcmd_serialize(
+        tcmd_blob,
+        comp_open + 1,
+        head,
+        explicit_ids + (comp_open,),
+        footer,
+        list(orig_funcs) + [(comp_open, 0, 0, 6, open_code)],
+    )
+    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
+    composer.put("TCmd", 0x2380, new_tcmd)
+    composer.meta["comp_open"] = comp_open
+
+    # 5. Main Menu: a Compilations row after Albums, shown like every stock Main Menu item when
+    #    its Settings -> Main Menu entry (prop COMPILATIONS_MAIN) reads On.
+    composer.put("Str ", COMPILATIONS_MAIN, b"Compilations\x00", require_new=True)
+    composer.put("Str ", COMPILATIONS_MAIN_LABEL, b"\xc2\xa0Compilations\x00", require_new=True)
+    main_rows = pixo_records(composer.get("Menu", 0x2512))
+    main_album = [i for i, r in enumerate(main_rows) if len(r) == 40 and word(r, 32) == 0x25F5]
+    if len(main_rows) != 21 or main_album != [3]:
+        raise ValueError(f"Unexpected stock Main Menu 0x2512 layout (albums={main_album})")
+    tmpl = main_rows[3]
+    if (word(tmpl, 4), word(tmpl, 8), word(tmpl, 12), word(tmpl, 24), word(tmpl, 28)) != (
+        0x26,
+        0x1B3E,
+        1941 * 4 + 2,
+        0x25AE,
+        8,
+    ):
+        raise ValueError("Unexpected stock Main Menu Albums row")
+    main_row = bytearray(tmpl)
+    for off, val in ((4, 0x22), (12, comp_open * 4 + 2), (20, COMPILATIONS_MAIN), (32, COMPILATIONS_MAIN)):
+        struct.pack_into("<I", main_row, off, val)
+    main_rows = main_rows[:4] + [bytes(main_row)] + main_rows[4:]
+    composer.put("Menu", 0x2512, struct.pack("<I", len(main_rows)) + b"".join(main_rows))
+
+    mm_rows = pixo_records(composer.get("Menu", 0x278F))
+    mm_album = [i for i, r in enumerate(mm_rows) if len(r) == 40 and word(r, 24) == 0x25F5]
+    if len(mm_rows) != 19 or mm_album != [3]:
+        raise ValueError(f"Unexpected stock Settings Main Menu 0x278F layout (albums={mm_album})")
+    tmpl = mm_rows[3]
+    if (word(tmpl, 4), word(tmpl, 8), word(tmpl, 12), word(tmpl, 28), word(tmpl, 32)) != (
+        0x26,
+        0x1B42,
+        2007 * 4 + 2,
+        0x2780,
+        0xFF92,
+    ):
+        raise ValueError("Unexpected stock Settings Main Menu Albums row")
+    mm_row = bytearray(tmpl)
+    for off, val in (
+        (4, 0x22),
+        (20, COMPILATIONS_MAIN_LABEL),
+        (24, COMPILATIONS_MAIN),
+        (32, COMPILATIONS_MAIN_LABEL),
+    ):
+        struct.pack_into("<I", mm_row, off, val)
+    mm_rows = mm_rows[:4] + [bytes(mm_row)] + mm_rows[4:]
+    composer.put("Menu", 0x278F, struct.pack("<I", len(mm_rows)) + b"".join(mm_rows))
+
+    # 6. Settings -> Hold Menu (On: Hold-MENU jumps to the Main Menu and toggles the backlight
+    #    there; Off: stock, Hold-MENU toggles the backlight everywhere).
+    hold_menu_setting = _add_hold_menu_setting(composer, bytes(comp_row))
+
+    info = {
+        "feature": "artists_comp",
+        "hold_menu_setting": hold_menu_setting,
+        "main_menu_rows": len(main_rows),
+        "settings_main_menu_rows": len(mm_rows),
+        "settings_row_index": insert_at,
+        "settings_rows": len(new_rows),
+        "tcmd_atom": comp_open,
+        "str_id": f"0x{COMPILATIONS_STR:04X}",
+    }
+    composer.change_log.append(info)
+    return info
+
+
+# --- Editable Main Menu / Music Menu -------------------------------------------------------
+# Stock hides a Main Menu row with the script call UI2.159(menu id, row key, 3, visible): atom
+# 1728(key, menu, visible) wraps it, the key being the low 16 bits (signed) of the row's label
+# word. Atom 1731 re-applies it for every stock Main Menu item whenever the Main Menu is
+# shown; atom 1924 presents the Music menu. Both are extended here to do the same for our
+# rows, asking compilations_script (Query selector 0xE6, op -32 - item) what is shown.
+PQ_MAIN = 0x61CB  # Main Menu Playing Queue row label / id and its Settings -> Main Menu prop
+PQ_MAIN_LABEL = 0x61CC  # indented label inside the settings lists
+MUSIC_MENU_STR = 0x61CD  # Settings row "Music Menu"
+MUSIC_MENU_LIST = 0x61CE  # its Menu + row-template View
+MUSIC_MENU_VIEW = 0x61CF  # its screen container
+MUSIC_MENU_SCROLL = 0x61DB  # its scrolling list view
+MUSIC_MENU_PROP0 = 0x61D0  # .. 0x61DA: one On/Off prop per Music menu item
+# (select atom of the stock Music row, Main Menu prop whose Settings -> Main Menu label is reused)
+MUSIC_MENU_STOCK = (
+    (1906, 0x2605),  # Playlists
+    (1958, 0x25F1),  # Artists
+    (1943, 0x25F5),  # Albums
+    None,            # Compilations (ours)
+    (1925, 0x25F2),  # Songs
+    (1949, 0x260C),  # Podcasts
+    (1965, 0x25F6),  # Genres
+    (1936, 0x25F7),  # Composers
+    (1918, 0x2606),  # Audiobooks
+    None,            # Playing Queue (ours)
+    None,            # Search (the search feature adds the row itself)
+)
+MUSIC_ITEM_SEARCH = 10
+SEARCH_STR = 0x6124  # Search row label, Main Menu row id
+SEARCH_MAIN_PROP = 0x612B  # Settings -> Main Menu -> Search
+
+
+# Main Menu rows top to bottom, by row id (user's order, 2026-12-10).
+MAIN_MENU_ORDER = (
+    0x61CB,  # Queue
+    0x25F3,  # Music
+    0x2605,  # Playlists
+    0x25F1,  # Artists
+    0x25F5,  # Albums
+    0x25F2,  # Songs
+    0x61C7,  # Compilations
+    0x25F6,  # Genres
+    0x25F7,  # Composers
+    0x260C,  # Podcasts
+    0x2606,  # Audiobooks
+    0x6124,  # Search
+    0x2604,  # Extras
+    0x25F8,  # Clock
+    0x25FC,  # Contacts
+    0x25FD,  # Calendar
+    0x25FE,  # Calendars
+    0x2600,  # Notes
+    0x25FB,  # Games
+    0x2602,  # Backlight
+    0x2603,  # Sleep
+    0x260B,  # Shuffle Songs
+    0x25F0,  # Now Playing
+    0xFFBF,  # Settings
+)
+# Music menu rows top to bottom, by item number: Queue, Playlists, Artists, Albums, Songs,
+# Compilations, Genres, Composers, Podcasts, Audiobooks (the Main Menu order, 2026-12-10), Search.
+MUSIC_MENU_ORDER = (9, 0, 1, 2, 4, 3, 6, 7, 5, 8, 10)
+OTG_PROP = 0x61CA  # Settings -> On-The-Go (prefs[0xB39] bit 2, 1 = Off)
+OTG_ADD_STR = 0x6197  # "Add to On-The-Go" row label
+SAVE_OTG_STR = 0x61FD  # Queue Options -> "Save to On-The-Go"
+# (sheet container view, its menu): song, album, music-song and artist Options sheets
+# (screen view, menu, script op answering "show the row?"): -17 = setting On; the Now Playing
+# sheet uses -19 = setting On and the playing song can be added (not playing On-The-Go itself).
+OTG_SHEETS = (
+    (0x6190, 0x6192, -17, OTG_ADD_STR), (0x61A0, 0x61A2, -17, OTG_ADD_STR),
+    (0x61A6, 0x61A8, -17, OTG_ADD_STR), (0x619E, 0x619D, -17, OTG_ADD_STR),
+    (0x6100, 0x6102, -19, OTG_ADD_STR),
+    (0x61F8, 0x61F9, -17, SAVE_OTG_STR), (0x61FA, 0x61FB, -17, SAVE_OTG_STR),
+)
+
+
+def mutate_search_resources(composer: PixoResourceComposer) -> dict:
+    """Compose Phase 35B Music -> Search (0x6123..0x612B & Main Menu child Str 0x6116) resources."""
+    view_id, bmp_id, pin_prop, child_str_id = 0x6123, 0x6129, 0x612B, 0x6116
+
+    for k in (*range(0x6123, 0x612C), child_str_id):
+        for tag in composer.headers:
+            if composer.has_key(tag, k):
+                raise ValueError(f"search key {tag} 0x{k:04X} already allocated")
+        for code in composer.locales:
+            if composer.has_locale_str(code, k):
+                raise ValueError(f"search locale {code!r} Str 0x{k:04X} already allocated")
+
+    # 1. Root View 0x250D row & unified 138x91 View 0x6123 -> BitmapView 0x6129 (cls 0x1280)
+    root_rows = _append_root_view_row(composer, 0x2790, view_id)
+    v4583_recs = pixo_records(composer.get("View", 0x4583))
+    if not v4583_recs or word(v4583_recs[0], 4) != 0x1280:
+        raise ValueError("Unexpected stock View 0x4583[0] bitmap template for search")
+    bmp_rec = bytearray(v4583_recs[0])
+    struct.pack_into("<II", bmp_rec, 12, bmp_id, 0x2500)
+    for at, triple in (
+        (28, (0, 0x80000002, 0)),
+        (40, (0, 0x80000002, 0)),
+        (52, (0, 0x80000008, 91)),
+        (64, (0, 0x80000004, 138)),
+    ):
+        struct.pack_into("<3I", bmp_rec, at, *triple)
+    composer.put("View", view_id, struct.pack("<I", 1) + bytes(bmp_rec), require_new=True)
+
+    # 2. TCmd 0x2380: 12 Search atoms (0..11) & Atom 1731 Main Menu visibility extension
+    tcmd_blob = composer.get("TCmd", 0x2380)
+    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
+    srch_base = max(max_atom, 2287)
+    (
+        srch_open,
+        srch_screen,
+        srch_leave,
+        srch_select,
+        srch_hold_select,
+        srch_next,
+        srch_prev,
+        srch_hold_next,
+        srch_hold_prev,
+        srch_menu,
+        srch_wheel,
+        srch_noop,
+    ) = range(srch_base, srch_base + 12)
+    composer.meta["srch_open_atom"] = srch_open
+    composer.meta["srch_atoms"] = tuple(range(srch_base, srch_base + 12))
+
+    finish = b"\x43\x05"
+    vm_call = lambda prop, keep=False: tcmd_method(
+        0x13F, tcmd_int(prop), tcmd_int(0x2780), owner=0x8C6, keep=keep
+    )
+    if_local0_eq = lambda val, body: (
+        tcmd_op(0x56, 0) + tcmd_int(val) + b"\x12" + tcmd_op(0x07, 3 + len(body)) + body
+    )
+    if_vm_then = lambda prop, body: (
+        vm_call(prop, keep=True) + tcmd_int(1) + b"\x12" + tcmd_op(0x07, 3 + len(body)) + body + finish
+    )
+
+    opening = (
+        vm_call(0x612A)
+        + tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x6124))
+        + tcmd_method(0x74, tcmd_sym(srch_screen), owner=0x8A9)
+        + tcmd_call(1802)
+        + finish
+    )
+    binds = (
+        (3, 0x6F, srch_select),
+        (2, 0x6F, srch_hold_select),
+        (3, 0x5A, srch_next),
+        (0, 0x57, srch_noop),
+        (2, 0x5A, srch_hold_next),
+        (3, 0x59, srch_prev),
+        (0, 0x58, srch_noop),
+        (2, 0x59, srch_hold_prev),
+        (3, 0x6E, srch_menu),
+        (2, 0x6E, 1972),
+    )
+    screen = (
+        tcmd_call(1842)
+        + tcmd_call(1744)
+        + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
+        + tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x6124))
+        + vm_call(0x6129)
+        + tcmd_call(1718, tcmd_int(view_id))
+        + tcmd_call(1802)
+        + tcmd_call(1739, tcmd_sym(srch_select))
+        + tcmd_call(1737, tcmd_sym(srch_menu))
+        + b"".join(
+            tcmd_method(0x68, tcmd_int(t), tcmd_int(k), tcmd_sym(a), owner=0x8A9)
+            for t, k, a in binds
+        )
+        + tcmd_call(1741, tcmd_sym(srch_wheel))
+        + tcmd_method(0x77, tcmd_sym(srch_leave), owner=0x8A9)
+        + tcmd_method(0x78, tcmd_sym(srch_leave), owner=0x8A9)
+        + finish
+    )
+    rearm_1843 = tcmd_call(1843)
+    leave_code = (
+        vm_call(0x6126)
+        + b"".join(
+            tcmd_method(0x69, tcmd_int(t), tcmd_int(k), owner=0x8A9)
+            for t, k in ((2, 0x6F), (0, 0x57), (0, 0x58))
+        )
+        + tcmd_method(0x6D, tcmd_int(9), owner=0x8A9)
+        + tcmd_call(1775)
+        + tcmd_call(1802)
+        + tcmd_method(0x68, tcmd_int(2), tcmd_int(0x6E), tcmd_sym(1972), owner=0x8A9)
+        + tcmd_call(1779)
+        + tcmd_call(1744)
+        + tcmd_method(0x10A, owner=0x8B9, keep=True)
+        + tcmd_op(0x07, 3 + len(rearm_1843))
+        + rearm_1843
+        + finish
+    )
+    release_noop = tcmd_method(0x68, tcmd_int(3), tcmd_int(0x6F), tcmd_sym(1740), owner=0x8A9)
+    act_artist_core = tcmd_call(1751, tcmd_int(0x3300), tcmd_int(0x331C)) + tcmd_call(1942)
+    act_songs_core = tcmd_call(1751, tcmd_int(0x3300), tcmd_int(0x331D)) + tcmd_call(1926)
+    act_artist_songs_core = tcmd_call(1751, tcmd_int(0x3300), tcmd_int(0x331C)) + tcmd_call(1926)
+    act_np_core = (
+        tcmd_call(1751, tcmd_int(0x3300), tcmd_int(0x332B))
+        + tcmd_method(0x75, tcmd_sym(1867), b"\x3f", owner=0x8A9)
+        + tcmd_call(1737, tcmd_sym(1712))
+        + tcmd_call(1739, tcmd_sym(1881))
+        + tcmd_call(1775)
+        + tcmd_method(0x68, b"\x3e", tcmd_int(0x57), tcmd_sym(1877), owner=0x8A9)
+        + tcmd_method(0x68, b"\x3e", tcmd_int(0x58), tcmd_sym(1877), owner=0x8A9)
+        + tcmd_call(1741, tcmd_sym(1865))
+        + tcmd_method(0x78, tcmd_sym(1871), owner=0x8A9)
+        + tcmd_method(0x77, tcmd_sym(1872), owner=0x8A9)
+    )
+
+    act_artist = act_artist_core + finish
+    act_songs = act_songs_core + finish
+    act_artist_songs = act_artist_songs_core + finish
+    act_np = act_np_core + finish
+    select_code = (
+        vm_call(0x612D, keep=True)
+        + tcmd_op(0x57, 0)
+        + b"\x51"
+        + if_local0_eq(1, act_artist)
+        + if_local0_eq(2, act_songs)
+        + if_local0_eq(3, act_np)
+        + if_local0_eq(5, act_artist_songs)
+        + finish
+    )
+    act_artist_hold = act_artist_core + release_noop + finish
+    act_artist_songs_hold = act_artist_songs_core + release_noop + finish
+    pn_atoms = composer.meta.get("play_next_atoms")
+    if pn_atoms is not None:
+        pn_screen = pn_atoms[0]
+        act_pn = (
+            tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x6190))
+            + tcmd_method(0x74, tcmd_sym(pn_screen), owner=0x8A9)
+            + tcmd_call(1802)
+            + release_noop
+            + finish
+        )
+    else:
+        act_pn = b""
+    act_songs_hold = act_songs_core + release_noop + finish
+    act_np_hold = act_np_core + release_noop + finish
+    hold_select_code = (
+        vm_call(0x6127, keep=True)
+        + tcmd_op(0x57, 0)
+        + b"\x51"
+        + if_local0_eq(1, act_artist_hold)
+        + if_local0_eq(5, act_artist_songs_hold)
+        + (if_local0_eq(4, act_pn) if act_pn else (if_local0_eq(2, act_songs_hold) + if_local0_eq(3, act_np_hold)))
+        + finish
+    )
+    next_code = if_vm_then(0x612E, tcmd_call(1783) + finish)
+    prev_code = if_vm_then(0x612F, tcmd_call(1784) + finish)
+    hold_next_code = if_vm_then(0x6128, tcmd_call(1783) + finish)
+    hold_prev_code = if_vm_then(0x6128, tcmd_call(1784) + finish)
+    menu_code = if_vm_then(0x612C, tcmd_call(1712, b"\x42") + finish)
+
+    extra_1731 = tcmd_call(1730, tcmd_int(0x6124))
+    guard_1708_srch = (
+        tcmd_method(0x7F, tcmd_sym(srch_screen), owner=0x8A9, keep=True)
+        + tcmd_op(0x07, 5)
+        + b"\x42\x05"
+    )
+    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
+    patched_1708 = False
+    patched_1731 = False
+    atom_1731_len = 0
+    for atom, argc, local, stack, code in orig_funcs:
+        if atom == 1708:
+            if not code.endswith(finish) and code.endswith(finish + b"\x00"):
+                code = code[:-1]
+            if not code.endswith(finish):
+                raise ValueError(f"Unexpected TCmd atom 1708 bytecode tail for search: {code.hex()}")
+            code = guard_1708_srch + code
+            stack = max(stack, 3)
+            patched_1708 = True
+        elif atom == 1731:
+            anchor = None
+            for cand_id in (0x6151, 0x6133, 0x25FB):
+                cand = tcmd_call(1730, tcmd_int(cand_id))
+                if cand in code:
+                    anchor = cand
+                    break
+            if not code.endswith(finish) and code.endswith(finish + b"\x00"):
+                code = code[:-1]
+            if anchor is None or len(code) < 22 or code.count(anchor) != 1 or code[14] != 7 or code[-2:] != finish:
+                raise ValueError(f"Unexpected TCmd atom 1731 layout for search ({len(code)}B)")
+            disp = struct.unpack_from(">H", code, 15)[0]
+            patched = bytearray(code.replace(anchor, anchor + extra_1731, 1))
+            struct.pack_into(">H", patched, 15, disp + len(extra_1731))
+            code = bytes(patched)
+            stack = max(stack, 3)
+            atom_1731_len = len(code) + (len(code) % 2)
+            patched_1731 = True
+        updated_funcs.append((atom, argc, local, stack, code))
+    if not (patched_1708 and patched_1731):
+        raise ValueError(f"Missing stock TCmd atoms for search (1708={patched_1708}, 1731={patched_1731})")
+    updated_funcs = _prepend_atom_1776_guard(
+        updated_funcs,
+        srch_screen,
+        ((3, 0x5A, srch_next), (3, 0x59, srch_prev), (2, 0x5A, srch_hold_next), (2, 0x59, srch_hold_prev)),
+    )
+
+    added = [
+        (srch_open, 1, 0, 5, opening),
+        (srch_screen, 1, 0, 6, screen),
+        (srch_leave, 1, 0, 5, leave_code),
+        (srch_select, 1, 1, 6, select_code),
+        (srch_hold_select, 1, 1, 6, hold_select_code),
+        (srch_next, 1, 0, 5, next_code),
+        (srch_prev, 1, 0, 5, prev_code),
+        (srch_hold_next, 1, 0, 5, hold_next_code),
+        (srch_hold_prev, 1, 0, 5, hold_prev_code),
+        (srch_menu, 1, 0, 5, menu_code),
+        (srch_wheel, 1, 0, 2, finish),
+        (srch_noop, 1, 0, 2, finish),
+    ]
+    new_explicit = explicit_ids + tuple(a for a, *_ in added)
+    new_tcmd = tcmd_serialize(
+        tcmd_blob,
+        srch_base + 12,
+        head,
+        new_explicit,
+        footer,
+        updated_funcs + added,
+    )
+    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
+    composer.put("TCmd", 0x2380, new_tcmd)
+
+    # 3. Menus: Music (0x25EE), Main Menu (0x2512) & Settings -> Main Menu (0x278F)
+    music_rows = pixo_records(composer.get("Menu", 0x25EE))
+    ab_idx = [i for i, r in enumerate(music_rows) if len(r) == 40 and word(r, 12) == 1918 * 4 + 2]
+    if len(ab_idx) != 1:
+        raise ValueError(f"Expected 1 Audiobooks row in Menu 0x25EE, found {ab_idx}")
+    ins_25ee = ab_idx[0] + 1
+    search_music_row = _make_action_row(music_rows[ab_idx[0]], srch_open, 0x6124)
+    new_25ee = music_rows[:ins_25ee] + [search_music_row] + music_rows[ins_25ee:]
+    composer.put("Menu", 0x25EE, struct.pack("<I", len(new_25ee)) + b"".join(new_25ee))
+
+    menu_counts: dict[str, int] = {"0x25EE": len(new_25ee)}
+    menu_indices: dict[str, int] = {"0x25EE": ins_25ee}
+    for menu_key, field in ((0x2512, 20), (0x278F, 24)):
+        orig_rows = pixo_records(composer.get("Menu", menu_key))
+        matches = [
+            i for i, r in enumerate(orig_rows) if len(r) == 40 and (word(r, field) & 0xFFFF) == 0x2606
+        ]
+        if len(matches) != 1:
+            raise ValueError(
+                f"Expected 1 Audiobooks anchor (0x2606) in Menu 0x{menu_key:04X}, found {matches}"
+            )
+        at = matches[0]
+        row = bytearray(orig_rows[at])
+        if menu_key == 0x2512:
+            for off, val in ((4, 0x22), (12, srch_open * 4 + 2), (20, 0x6124), (32, 0x6124)):
+                struct.pack_into("<I", row, off, val)
+        else:
+            for off, val in ((4, 0x22), (20, child_str_id), (24, pin_prop), (32, child_str_id)):
+                struct.pack_into("<I", row, off, val)
+        ins_at = at + 1
+        new_rows = orig_rows[:ins_at] + [bytes(row)] + orig_rows[ins_at:]
+        composer.put("Menu", menu_key, struct.pack("<I", len(new_rows)) + b"".join(new_rows))
+        menu_counts[f"0x{menu_key:04X}"] = len(new_rows)
+        menu_indices[f"0x{menu_key:04X}"] = ins_at
+
+    # 4. MAIN Str resources 0x6124..0x6128 + Settings -> Main Menu child Str 0x6116
+    str_entries = (
+        (child_str_id, "\u00a0Search".encode("utf-8") + b"\x00"),
+        (0x6124, b"Search\x00"),
+        (0x6125, b"Matches\x00"),
+        (0x6126, b"No Matches\x00"),
+        (0x6127, b"clr\x00"),
+        (0x6128, b"Done\x00"),
+    )
+    for key, blob in str_entries:
+        composer.put("Str ", key, blob, require_new=True)
+
+    info = {
+        "feature": "search",
+        "view_250d_rows": root_rows,
+        "views": [f"0x{view_id:04X}"],
+        "bmp_view_id": f"0x{bmp_id:04X}",
+        "menus": menu_counts,
+        "menu_indices": menu_indices,
+        "tcmd_atoms": list(range(srch_base, srch_base + 12)),
+        "tcmd_1731_len": atom_1731_len,
+        "str_ids": [f"0x{key:04X}" for key, _ in str_entries],
+    }
+    composer.change_log.append(info)
+    return info
+
+
+def _row_key(row: bytes) -> int:
+    """The signed 16-bit key UI2.159 selector 3 compares: low half of the row's label word."""
+    return struct.unpack_from("<h", row, 20)[0]
+
+
+def mutate_lite_menus(composer: PixoResourceComposer) -> dict:
+    """Settings -> Music Menu, plus Compilations / Playing Queue rows in the Music and Main menus."""
+    comp_open = composer.meta["comp_open"]
+    for k in range(PQ_MAIN, MUSIC_MENU_PROP0 + len(MUSIC_MENU_STOCK)):
+        for tag in ("View", "Menu", "Str "):
+            if composer.has_key(tag, k):
+                raise ValueError(f"lite_menus key {tag} 0x{k:04X} already allocated")
+    have_queue = "up_next_atoms" in composer.meta
+    visible = lambda item: tcmd_method(0xE6, tcmd_int(-32 - item), owner=0x8B9, keep=True)  # noqa: E731
+    apply = lambda key, menu, item: tcmd_call(1728, tcmd_int(key), tcmd_int(menu), visible(item))  # noqa: E731
+    finish = b"\x43\x05"
+
+    tcmd_blob = composer.get("TCmd", 0x2380)
+    max_atom, head, _, _, explicit_ids, footer, funcs = tcmd_parse(tcmd_blob)
+    base = max(max_atom, 2287)
+    pq_open, mm_open, mm_screen, np_otg_add = base, base + 1, base + 2, base + 3
+    new_atoms = [mm_open, mm_screen]
+    np_rows = pixo_records(composer.get("Menu", 0x6102)) if composer.has_key("Menu", 0x6102) else []
+    have_np_otg = bool(np_rows) and composer.has_key("Str ", OTG_ADD_STR)
+    added = [
+        (
+            mm_open, 1, 0, 4,
+            tcmd_call(1751, tcmd_int(0x80), tcmd_int(MUSIC_MENU_STR))
+            + tcmd_method(0x74, tcmd_sym(mm_screen), owner=0x8A9)
+            + tcmd_call(1802)
+            + finish,
+        ),
+        (
+            mm_screen, 1, 0, 4,
+            tcmd_call(1744)
+            + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
+            + tcmd_call(1718, tcmd_int(MUSIC_MENU_VIEW))
+            + finish,
+        ),
+    ]
+    if have_np_otg:
+        # Now Playing sheet -> Add to On-The-Go: add the playing song, close the sheet on success.
+        close_sheet = tcmd_call(1712, b"\x42")
+        added.append((
+            np_otg_add, 1, 0, 6,
+            tcmd_method(0xE6, tcmd_int(-18), owner=0x8B9, keep=True)
+            + tcmd_op(0x07, 3 + len(close_sheet))
+            + close_sheet
+            + finish,
+        ))
+        new_atoms.append(np_otg_add)
+        np_rows.append(_make_action_row(np_rows[0], np_otg_add, OTG_ADD_STR))
+        composer.put("Menu", 0x6102, struct.pack("<I", len(np_rows)) + b"".join(np_rows))
+    if have_queue:
+        # Playing Queue from a menu row: up_next's un_open without popping an action sheet;
+        # with nothing playing the preflight fails and the row does nothing.
+        un_screen = composer.meta["up_next_atoms"][1]
+        un_leave = composer.meta["up_next_atoms"][-1]
+        show_queue = (
+            tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x61F3))
+            + tcmd_method(0x74, tcmd_sym(un_screen), owner=0x8A9)
+            + tcmd_method(0x78, tcmd_sym(un_leave), owner=0x8A9)
+        )
+        added.insert(0, (
+            pq_open, 1, 0, 6,
+            tcmd_method(0xEE, tcmd_int(-9), owner=0x8B9, keep=True)
+            + tcmd_op(0x07, 3 + len(show_queue))
+            + show_queue
+            + finish,
+        ))
+        new_atoms.insert(0, pq_open)
+
+    # 1. Music menu: Compilations after Albums, Playing Queue last.
+    music_rows = pixo_records(composer.get("Menu", 0x25EE))
+    search_rows = [r for r in music_rows if _row_key(r) == SEARCH_STR]
+    music_rows = [r for r in music_rows if _row_key(r) != SEARCH_STR]
+    if len(search_rows) != (1 if "srch_atoms" in composer.meta else 0):
+        raise ValueError("Unexpected Search rows in Music Menu 0x25EE")
+    if len(music_rows) != 8 or [(word(r, 12) - 2) // 4 for r in music_rows] != [
+        e[0] for e in MUSIC_MENU_STOCK if e
+    ]:
+        raise ValueError("Unexpected stock Music Menu 0x25EE layout")
+    stock_iter = iter(music_rows)
+    music_new: list[bytes] = []
+    music_keys: list[tuple[int, int]] = []  # (item index, row key)
+    for item, entry in enumerate(MUSIC_MENU_STOCK):
+        if entry is not None:
+            row = next(stock_iter)
+        elif item == 3:
+            row = _make_action_row(music_rows[2], comp_open, COMPILATIONS_STR)
+        elif item == MUSIC_ITEM_SEARCH:
+            if not search_rows:
+                continue
+            row = search_rows[0]
+        elif have_queue:
+            row = _make_action_row(music_rows[2], pq_open, 0x61F3)
+        else:
+            continue
+        music_new.append(row)
+        music_keys.append((item, _row_key(row)))
+    if len({k for _, k in music_keys}) != len(music_keys):
+        raise ValueError("Music menu row keys are not unique")
+    composer.put("Menu", 0x25EE, struct.pack("<I", len(music_new)) + b"".join(music_new))
+
+    # 2. Main Menu: Playing Queue row before Now Playing + its Settings -> Main Menu toggle.
+    main_extra = [(16, COMPILATIONS_MAIN)]
+    mm_rows = pixo_records(composer.get("Menu", 0x278F))
+    if have_queue:
+        composer.put("Str ", PQ_MAIN, b"Queue\x00", require_new=True)
+        composer.put("Str ", PQ_MAIN_LABEL, b"\xc2\xa0Queue\x00", require_new=True)
+        main_rows = pixo_records(composer.get("Menu", 0x2512))
+        comp_idx = [i for i, r in enumerate(main_rows) if word(r, 32) == COMPILATIONS_MAIN]
+        if len(comp_idx) != 1 or word(main_rows[-1], 32) != 0x25F0:
+            raise ValueError("Unexpected Main Menu 0x2512 layout for lite_menus")
+        pq_row = bytearray(main_rows[comp_idx[0]])
+        for off, val in ((12, pq_open * 4 + 2), (20, PQ_MAIN), (32, PQ_MAIN)):
+            struct.pack_into("<I", pq_row, off, val)
+        main_rows.insert(len(main_rows) - 1, bytes(pq_row))
+        composer.put("Menu", 0x2512, struct.pack("<I", len(main_rows)) + b"".join(main_rows))
+        comp_idx = [i for i, r in enumerate(mm_rows) if word(r, 24) == COMPILATIONS_MAIN]
+        if len(comp_idx) != 1 or word(mm_rows[-1], 12) != 2051 * 4 + 2:
+            raise ValueError("Unexpected Settings Main Menu 0x278F layout for lite_menus")
+        pq_toggle = bytearray(mm_rows[comp_idx[0]])
+        for off, val in ((20, PQ_MAIN_LABEL), (24, PQ_MAIN), (32, PQ_MAIN_LABEL)):
+            struct.pack_into("<I", pq_toggle, off, val)
+        mm_rows.insert(len(mm_rows) - 1, bytes(pq_toggle))
+        composer.put("Menu", 0x278F, struct.pack("<I", len(mm_rows)) + b"".join(mm_rows))
+        main_extra.append((17, PQ_MAIN))
+
+    # 3. Settings -> Music Menu: one On/Off row per Music menu item.
+    by_prop = {word(r, 24): r for r in mm_rows}
+    toggles = []
+    for item, _ in music_keys:
+        entry = MUSIC_MENU_STOCK[item]
+        ours = {3: COMPILATIONS_MAIN, 9: PQ_MAIN, MUSIC_ITEM_SEARCH: SEARCH_MAIN_PROP}
+        src = by_prop[entry[1] if entry else ours[item]]
+        row = bytearray(src)
+        struct.pack_into("<I", row, 24, MUSIC_MENU_PROP0 + item)
+        struct.pack_into("<I", row, 32, MUSIC_MENU_PROP0 + item)
+        toggles.append(bytes(row))
+    composer.put("Menu", MUSIC_MENU_LIST, struct.pack("<I", len(toggles)) + b"".join(toggles), require_new=True)
+    _append_root_view_row(composer, 0x2790, MUSIC_MENU_VIEW)
+    # Eleven rows: this must be the scrolling list screen (stock Settings -> Main Menu pair),
+    # not the fixed sheet container 0x261A, which shows five rows and cannot scroll.
+    _add_menu_screen_views(composer, MUSIC_MENU_VIEW, MUSIC_MENU_SCROLL, MUSIC_MENU_LIST)
+    composer.put("View", MUSIC_MENU_LIST, composer.get("View", 0x278D), require_new=True)
+    composer.put("Str ", MUSIC_MENU_STR, b"Music Menu\x00", require_new=True)
+    sett = pixo_records(composer.get("Menu", 0x278D))
+    mm_idx = [i for i, r in enumerate(sett) if word(r, 12) == 1756 * 4 + 2]
+    if len(mm_idx) != 1 or word(sett[mm_idx[0]], 24) != 0x278F:
+        raise ValueError("Unexpected Settings Menu 0x278D Main Menu row")
+    music_menu_row = bytearray(sett[mm_idx[0]])
+    for off, val in ((4, 0x22), (12, mm_open * 4 + 2), (20, MUSIC_MENU_STR), (32, MUSIC_MENU_STR)):
+        struct.pack_into("<I", music_menu_row, off, val)
+    sett.insert(mm_idx[0] + 1, bytes(music_menu_row))
+    composer.put("Menu", 0x278D, struct.pack("<I", len(sett)) + b"".join(sett))
+
+    # 4. Scripts: apply visibility when the Music menu / Main Menu is presented.
+    show_music = tcmd_call(1718, tcmd_int(0x25EA))
+    music_apply = b"".join(apply(key, 0x25EE, item) for item, key in music_keys)
+    main_apply = b"".join(apply(key, 0x2512, item) for item, key in main_extra)
+    new_funcs: list[tuple[int, int, int, int, bytes]] = []
+    patched: set[int] = set()
+    for atom, argc, local, stack, code in funcs:
+        if atom == 1924:
+            if (argc, local) != (0, 0) or not code.endswith(show_music + finish + b"\x00"):
+                raise ValueError("Unexpected stock Music screen TCmd atom 1924")
+            code = code[: -len(finish) - 1] + music_apply + finish
+            code += bytes(len(code) % 2)
+            stack = max(stack, 8)
+            patched.add(atom)
+        elif atom == 1731:
+            guard = tcmd_method(0x76, owner=0x8A9, keep=True) + tcmd_sym(1734) + b"\x12"
+            if code.endswith(finish + b"\x00"):  # alignment pad left by the search edit
+                code = code[:-1]
+            if (argc, local) != (0, 0) or not code.startswith(guard + b"\x07") or not code.endswith(finish):
+                raise ValueError("Unexpected stock Main Menu visibility TCmd atom 1731")
+            skip = struct.unpack_from(">H", code, len(guard) + 1)[0]
+            if len(guard) + skip != len(code) - len(finish):
+                raise ValueError("Unexpected atom 1731 branch layout")
+            code = (
+                guard
+                + tcmd_op(0x07, skip + len(main_apply))
+                + code[len(guard) + 3 : -len(finish)]
+                + main_apply
+                + finish
+            )
+            code += bytes(len(code) % 2)
+            stack = max(stack, 8)
+            patched.add(atom)
+        new_funcs.append((atom, argc, local, stack, code))
+    if patched != {1924, 1731}:
+        raise ValueError(f"lite_menus could not patch atoms 1924/1731: {sorted(patched)}")
+
+    # 5. Settings -> On-The-Go: Off hides the "Add to On-The-Go" row of every Options sheet.
+    #    Each sheet screen script ends by presenting its view; hide/show the row right after.
+    otg_sheets = []
+    for view_id, menu_id, show_op, row_str in OTG_SHEETS:
+        if not composer.has_key("Menu", menu_id):
+            continue
+        if [_row_key(r) for r in pixo_records(composer.get("Menu", menu_id))].count(row_str) != 1:
+            raise ValueError(f"Menu 0x{menu_id:04X} does not have exactly one On-The-Go row")
+        tail = tcmd_call(1718, tcmd_int(view_id)) + finish
+        hits = [i for i, f in enumerate(new_funcs) if f[4].rstrip(b"\x00").endswith(tail)]
+        if len(hits) != 1:
+            raise ValueError(f"Expected one screen script presenting View 0x{view_id:04X}, found {len(hits)}")
+        atom, argc, local, stack, code = new_funcs[hits[0]]
+        code = (
+            code.rstrip(b"\x00")[: -len(finish)]
+            + tcmd_call(
+                1728,
+                tcmd_int(row_str),
+                tcmd_int(menu_id),
+                tcmd_method(0xE6, tcmd_int(show_op), owner=0x8B9, keep=True),
+            )
+            + finish
+        )
+        new_funcs[hits[0]] = (atom, argc, local, max(stack, 8), code + bytes(len(code) % 2))
+        otg_sheets.append(f"0x{menu_id:04X}")
+    if otg_sheets:
+        rep_rows = [r for r in pixo_records(composer.get("Menu", 0x278D)) if word(r, 24) == 0x27B9]
+        _add_settings_option_row(composer, rep_rows[0], OTG_PROP, b"On-The-Go")
+    new_tcmd = tcmd_serialize(
+        tcmd_blob, max(new_atoms) + 1, head, explicit_ids + tuple(new_atoms), footer, new_funcs + added
+    )
+    validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
+    composer.put("TCmd", 0x2380, new_tcmd)
+
+    # 6. Main Menu order chosen by the user (rows are hidden by key, so order is free).
+    #    Settings -> Main Menu lists its toggles in the same order, Reset Main Menu last.
+    rank = {key: i for i, key in enumerate(MAIN_MENU_ORDER)}
+    rank[SEARCH_MAIN_PROP] = rank[SEARCH_STR]  # its settings toggle has a prop of its own
+    main_now = pixo_records(composer.get("Menu", 0x2512))
+    if any(word(r, 32) & 0xFFFF not in rank for r in main_now):
+        raise ValueError("Main Menu 0x2512 has a row MAIN_MENU_ORDER does not place")
+    main_sorted = sorted(main_now, key=lambda r: rank[word(r, 32) & 0xFFFF])
+    composer.put("Menu", 0x2512, struct.pack("<I", len(main_sorted)) + b"".join(main_sorted))
+    toggles_now = pixo_records(composer.get("Menu", 0x278F))
+    if word(toggles_now[-1], 12) != 2051 * 4 + 2 or any(word(r, 24) not in rank for r in toggles_now[:-1]):
+        raise ValueError("Unexpected Settings Main Menu 0x278F layout for the Main Menu order")
+    toggles_sorted = sorted(toggles_now[:-1], key=lambda r: rank[word(r, 24)]) + [toggles_now[-1]]
+    composer.put("Menu", 0x278F, struct.pack("<I", len(toggles_sorted)) + b"".join(toggles_sorted))
+
+    # 7. Music menu and Settings -> Music Menu in the same order (item numbers; see
+    #    MUSIC_MENU_STOCK for what each number is). Rows are found by key, so order is free.
+    item_of_key = {key: item for item, key in music_keys}
+    music_now = pixo_records(composer.get("Menu", 0x25EE))
+    music_sorted = sorted(music_now, key=lambda r: MUSIC_MENU_ORDER.index(item_of_key[_row_key(r)]))
+    composer.put("Menu", 0x25EE, struct.pack("<I", len(music_sorted)) + b"".join(music_sorted))
+    mset_now = pixo_records(composer.get("Menu", MUSIC_MENU_LIST))
+    mset_sorted = sorted(mset_now, key=lambda r: MUSIC_MENU_ORDER.index(word(r, 24) - MUSIC_MENU_PROP0))
+    composer.put("Menu", MUSIC_MENU_LIST, struct.pack("<I", len(mset_sorted)) + b"".join(mset_sorted))
+
+    info = {
+        "feature": "lite_menus",
+        "music_rows": len(music_new),
+        "music_menu_settings_rows": len(toggles),
+        "playing_queue_rows": have_queue,
+        "tcmd_atoms": new_atoms,
+        "tcmd_patched": [1731, 1924],
+        "otg_sheets": otg_sheets,
+    }
+    composer.change_log.append(info)
+    return info
+
+
 def mutate_browse_backstack_resources(composer: PixoResourceComposer) -> dict:
     """Switch Browse unwind calls to modal-only pop 1720(sym(1712)) and add 3-row Album sheet 0x61AD..0x61AE."""
     if "np_atoms" not in composer.meta:
@@ -3976,8 +3666,8 @@ def mutate_browse_backstack_resources(composer: PixoResourceComposer) -> dict:
 
 
 def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Live Playing Queue ListView + 3/1-row Queue Options sheets (0x61F3..0x61FB) & Menu entries."""
-    for k in range(0x61F3, 0x61FC):
+    """Compose Live Playing Queue ListView + subtitle strip & 4/2-row Queue Options sheets (0x61F3..0x61FB, 0x61FD..0x61FE)."""
+    for k in (*range(0x61F3, 0x61FC), 0x61FD, 0x61FE):
         for tag in composer.headers:
             if composer.has_key(tag, k):
                 raise ValueError(f"up_next key {tag} 0x{k:04X} already allocated")
@@ -3997,15 +3687,49 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
 
     # 2. Virtual ListView screen hierarchy 0x61F3 -> 0x61F4 -> 0x61F5 -> (0x61F6 / 0x61F7)
     v260e = bytearray(composer.get("View", 0x260E))
-    if len(v260e) != 184 or (word(v260e, 96), word(v260e, 116), word(v260e, 124)) != (
-        0xFFFFFF4E,
-        0x0000FF4E,
-        0xFFFFFF4E,
+    v260e_recs = pixo_records(bytes(v260e))
+    if (
+        len(v260e) != 184
+        or len(v260e_recs) != 2
+        or len(v260e_recs[0]) != 100
+        or len(v260e_recs[1]) != 80
+        or (word(v260e, 96), word(v260e, 116), word(v260e, 124)) != (
+            0xFFFFFF4E,
+            0x0000FF4E,
+            0xFFFFFF4E,
+        )
     ):
         raise ValueError("Unexpected stock View 0x260E layout for up_next")
-    for at in (96, 116, 124):
-        struct.pack_into("<I", v260e, at, 0x000061F4)
-    composer.put("View", 0x61F3, bytes(v260e), require_new=True)
+    sub_rec = struct.pack(
+        "<22I",
+        84, 0x1580, 0x53747220, 0x61FE, 0x3300, 0, 0x01000800,
+        0, 0x80000002, 0,
+        0, 0x80000002, 0,
+        0, 0x80000008, 18,
+        0, 0x80000002, 0,
+        0x25550000, 0, 4,
+    )
+    box_rec = struct.pack(
+        "<19I",
+        72, 0x1080, 0x4E6F6E65, 0, 0xFFFFFFFF, 0, 0x8800,
+        0, 0x300, 0,
+        0, 0x80000002, 0,
+        0, 0x80000008, 1,
+        0, 0x80000002, 0,
+    )
+    sb_rec = bytearray(v260e_recs[0])
+    struct.pack_into("<3I", sb_rec, 28, 0, 0x300, 0)
+    struct.pack_into("<I", sb_rec, 92, 0x000061F4)
+    vp_rec = bytearray(v260e_recs[1])
+    struct.pack_into("<I", vp_rec, 12, 0x000061F4)
+    struct.pack_into("<I", vp_rec, 20, 0x000061F4)
+    struct.pack_into("<3I", vp_rec, 28, 0, 0x100, 0)
+    composer.put(
+        "View",
+        0x61F3,
+        struct.pack("<I", 4) + sub_rec + box_rec + bytes(sb_rec) + bytes(vp_rec),
+        require_new=True,
+    )
 
     vff4e = bytearray(composer.get("View", 0xFFFFFF4E))
     if (
@@ -4105,7 +3829,7 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         composer.put("View", cont_id, bytes(cont), require_new=True)
         composer.put("View", list_id, list_2child_6199, require_new=True)
 
-    # 4. TCmd 0x2380: append 10 explicit atoms (un_open..un_clear_upcoming)
+    # 4. TCmd 0x2380: append 12 explicit atoms (un_open..un_leave)
     tcmd_blob = composer.get("TCmd", 0x2380)
     max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
     base = max(max_atom, 2287)
@@ -4120,7 +3844,9 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         un_move_next,
         un_remove,
         un_clear_upcoming,
-    ) = range(base, base + 10)
+        un_save_otg,
+        un_leave,
+    ) = range(base, base + 12)
     composer.meta["up_next_atoms"] = (
         un_open,
         un_screen,
@@ -4132,6 +3858,8 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         un_move_next,
         un_remove,
         un_clear_upcoming,
+        un_save_otg,
+        un_leave,
     )
 
     finish = b"\x43\x05"
@@ -4143,7 +3871,7 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         tcmd_call(1720, tcmd_sym(1712))
         + title(0x61F3)
         + tcmd_method(0x74, tcmd_sym(un_screen), owner=0x8A9)
-        + tcmd_method(0x78, tcmd_sym(1802), owner=0x8A9)
+        + tcmd_method(0x78, tcmd_sym(un_leave), owner=0x8A9)
         + finish
     )
     open_code = sel_ee(tcmd_int(-9), keep=True) + tcmd_op(0x07, 3 + len(open_ok)) + open_ok + err_unavail
@@ -4203,6 +3931,9 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         + err_unavail
     )
 
+    un_op_save_otg_expr = tcmd_int(0x5000) + tcmd_int(12) + b'\x18"' + tcmd_int(-1) + b"\x1c"
+    un_op_leave_expr = tcmd_int(0x5000) + tcmd_int(12) + b'\x18"' + tcmd_int(-2) + b"\x1c"
+    leave_code = sel_ee(un_op_leave_expr) + tcmd_call(1802) + finish
     added = [
         (un_open, 1, 0, 6, open_code),
         (un_screen, 1, 0, 6, screen_code),
@@ -4214,11 +3945,13 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         (un_move_next, 1, 0, 6, tcmd_call(un_exec, tcmd_int(-13)) + finish),
         (un_remove, 1, 0, 6, tcmd_call(un_exec, tcmd_int(-14)) + finish),
         (un_clear_upcoming, 1, 0, 6, tcmd_call(un_exec, tcmd_int(-15)) + finish),
+        (un_save_otg, 1, 0, 6, tcmd_call(un_exec, un_op_save_otg_expr) + finish),
+        (un_leave, 1, 0, 6, leave_code),
     ]
-    new_explicit = explicit_ids + tuple(range(base, base + 10))
+    new_explicit = explicit_ids + tuple(range(base, base + 12))
     new_tcmd = tcmd_serialize(
         tcmd_blob,
-        un_clear_upcoming + 1,
+        un_leave + 1,
         head,
         new_explicit,
         footer,
@@ -4227,7 +3960,7 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
     validate_tcmd_profile(composer.base_osos, new_tcmd, target=composer.target)
     composer.put("TCmd", 0x2380, new_tcmd)
 
-    # 5. Menu 0x61F9 (3 rows) & Menu 0x61FB (1 row), plus splice 0x61F3 into NP Hold-Center menus
+    # 5. Menu 0x61F9 (4 rows) & Menu 0x61FB (2 rows), plus splice 0x61F3 into NP Hold-Center menus
     music_rows = pixo_records(composer.get("Menu", 0x25EE))
     if not music_rows:
         raise ValueError("Empty stock Menu 0x25EE")
@@ -4235,10 +3968,14 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         _make_action_row(music_rows[0], un_move_next, 0x61F5),
         _make_action_row(music_rows[0], un_remove, 0x61F6),
         _make_action_row(music_rows[0], un_clear_upcoming, 0x61F7),
+        _make_action_row(music_rows[0], un_save_otg, 0x61FD),
     ]
-    m61fb_rows = [_make_action_row(music_rows[0], un_clear_upcoming, 0x61F7)]
-    composer.put("Menu", 0x61F9, struct.pack("<I", 3) + b"".join(m61f9_rows), require_new=True)
-    composer.put("Menu", 0x61FB, struct.pack("<I", 1) + b"".join(m61fb_rows), require_new=True)
+    m61fb_rows = [
+        _make_action_row(music_rows[0], un_clear_upcoming, 0x61F7),
+        _make_action_row(music_rows[0], un_save_otg, 0x61FD),
+    ]
+    composer.put("Menu", 0x61F9, struct.pack("<I", 4) + b"".join(m61f9_rows), require_new=True)
+    composer.put("Menu", 0x61FB, struct.pack("<I", 2) + b"".join(m61fb_rows), require_new=True)
 
     pq_row = _make_action_row(music_rows[0], un_open, 0x61F3)
     updated_np_menus: dict[str, int] = {}
@@ -4255,13 +3992,15 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
             composer.put("Menu", mid, struct.pack("<I", len(new_mrows)) + b"".join(new_mrows))
             updated_np_menus[f"0x{mid:04X}"] = len(new_mrows)
 
-    # 6. MAIN Str entries 0x61F3..0x61F7 (0x61FC..0x61FF remain unallocated)
+    # 6. MAIN Str entries 0x61F3..0x61F7, 0x61FD..0x61FE
     main_strs = (
-        (0x61F3, b"Playing Queue\x00"),
+        (0x61F3, b"Queue\x00"),  # lite: the user calls it "Queue" everywhere
         (0x61F4, b"Queue Options\x00"),
         (0x61F5, b"Move to Play Next\x00"),
         (0x61F6, b"Remove from Queue\x00"),
         (0x61F7, b"Clear Upcoming\x00"),
+        (0x61FD, b"Save to On-The-Go\x00"),
+        (0x61FE, b"left\x00"),
     )
     for key, blob in main_strs:
         composer.put("Str ", key, blob, require_new=True)
@@ -4273,409 +4012,7 @@ def mutate_up_next_resources(composer: PixoResourceComposer) -> dict:
         "menus": ["0x61F9", "0x61FB", *sorted(updated_np_menus)],
         "menu_counts": updated_np_menus,
         "str_ids": [f"0x{k:04X}" for k, _ in main_strs],
-        "tcmd_atoms": [un_open, un_clear_upcoming],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_iem_audio_resources(composer: PixoResourceComposer) -> dict:
-    """Insert Audio Output submenu (0x6182..0x618B) into Settings Menu 0x278D after EQ."""
-    for k in range(0x6182, 0x6190):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"iem_audio key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"iem_audio locale {code!r} Str 0x{k:04X} already allocated")
-
-    # 1. Root View 0x250D + View 0x6183 (screen container from View 0x261A) + View 0x6182 (list from View 0x278D)
-    root_rows = _append_root_view_row(composer, 0x2790, 0x6183)
-    v261a = bytearray(composer.get("View", 0x261A))
-    if (
-        len(v261a) != 96
-        or word(v261a, 0) != 1
-        or word(v261a, 8) != 0x1800
-        or struct.unpack_from("<3I", v261a, 32) != (0, 0x80000002, 1)
-    ):
-        raise ValueError("Unexpected stock View 0x261A layout for iem_audio")
-    struct.pack_into("<II", v261a, 16, 0x6182, 0xFFFFFFFF)
-    composer.put("View", 0x6183, bytes(v261a), require_new=True)
-
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if (
-        len(v278d) != 84
-        or len(v278d_recs) != 1
-        or word(v278d_recs[0], 4) != 0x1780
-        or word(v278d_recs[0], 12) != 0xFF1E
-    ):
-        raise ValueError("Unexpected stock View 0x278D layout for iem_audio")
-    composer.put("View", 0x6182, v278d, require_new=True)
-
-    # 2. TCmd 0x2380: dynamically allocate iem_open / iem_screen after max_atom (>= 2287)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    iem_base = max(max_atom, 2287)
-    iem_open, iem_screen = iem_base, iem_base + 1
-    composer.meta["iem_audio_atoms"] = (iem_open, iem_screen)
-
-    opening = (
-        tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x6182))
-        + tcmd_method(0x74, tcmd_sym(iem_screen), owner=0x8A9)
-        + tcmd_call(1802)
-        + b"\x43\x05"
-    )
-    screen = (
-        tcmd_call(1744)
-        + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
-        + tcmd_call(1718, tcmd_int(0x6183))
-        + b"\x43\x05"
-    )
-    added = [
-        (iem_open, 1, 0, 4, opening),
-        (iem_screen, 1, 0, 4, screen),
-    ]
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(
-            tcmd_blob,
-            iem_screen + 1,
-            head,
-            explicit_ids + (iem_open, iem_screen),
-            footer,
-            list(orig_funcs) + added,
-        ),
-    )
-
-    # 3. Insert Audio Output chevron row in Settings Menu 0x278D right after EQ + build 4-row Menu 0x6182
-    rows = pixo_records(composer.get("Menu", 0x278D))
-    eq_idxs = [i for i, r in enumerate(rows) if len(r) == 40 and word(r, 32) == 0x27BE]
-    repeat_matches = [r for r in rows if len(r) == 40 and word(r, 24) == 0x27B9]
-    if len(eq_idxs) != 1 or len(repeat_matches) != 1:
-        raise ValueError(
-            f"Unexpected Settings Menu 0x278D layout for iem_audio (eq={eq_idxs}, repeat={len(repeat_matches)})"
-        )
-    template = repeat_matches[0]
-    if (word(template, 4), word(template, 8), word(template, 12), word(template, 28)) != (
-        0x26,
-        0x1B42,
-        2007 * 4 + 2,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
-
-    chev = bytearray(template)
-    for off, val in ((12, iem_open * 4 + 2), (16, 0), (20, 0x6182), (24, 0x6182), (32, 0x6182)):
-        struct.pack_into("<I", chev, off, val)
-    insert_at = eq_idxs[0] + 1
-    new_278d = rows[:insert_at] + [bytes(chev)] + rows[insert_at:]
-    composer.put("Menu", 0x278D, struct.pack("<I", len(new_278d)) + b"".join(new_278d))
-
-    sub_rows = []
-    for key in (0x6183, 0x6184, 0x6185):
-        row = bytearray(template)
-        for off, val in ((16, 0), (20, key), (24, key), (32, key)):
-            struct.pack_into("<I", row, off, val)
-        sub_rows.append(bytes(row))
-    rst_row = bytearray(template)
-    for off, val in ((4, 0x20), (16, 0), (20, 0x6186), (24, 0x6186), (32, 0x6186)):
-        struct.pack_into("<I", rst_row, off, val)
-    sub_rows.append(bytes(rst_row))
-    composer.put("Menu", 0x6182, struct.pack("<I", len(sub_rows)) + b"".join(sub_rows), require_new=True)
-
-    # 4. MAIN Str resources 0x6182..0x618B (0x618C..0x618F unallocated)
-    entries = (
-        (0x6182, b"Audio Output\x00"),
-        (0x6183, b"IEM Curve\x00"),
-        (0x6184, b"Mono Mix\x00"),
-        (0x6185, b"Balance\x00"),
-        (0x6186, b"Reset Default\x00"),
-        (0x6187, b"Center\x00"),
-        (0x6188, b"L\x00"),
-        (0x6189, b"R\x00"),
-        (0x618A, b"IEM\x00"),
-        (0x618B, b"Mono\x00"),
-    )
-    for key, blob in entries:
-        composer.put("Str ", key, blob, require_new=True)
-
-    info = {
-        "feature": "iem_audio",
-        "root_view_rows": root_rows,
-        "views": ["0x6182", "0x6183"],
-        "menus": ["0x278D", "0x6182"],
-        "menu_278d_row_index": insert_at,
-        "menu_278d_rows": len(new_278d),
-        "menu_6182_rows": len(sub_rows),
-        "tcmd_atoms": [iem_open, iem_screen],
-        "str_ids": [f"0x{key:04X}" for key, _ in entries],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_playlist_actions_resources(composer: PixoResourceComposer) -> dict:
-    """Compose Music->Playlists Hold-Center Options action sheet (0x619B..0x619C) & Atom 1909."""
-    for k in range(0x619B, 0x61A0):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"playlist_actions key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"playlist_actions locale {code!r} Str 0x{k:04X} already allocated")
-    if "play_next_atoms" not in composer.meta:
-        raise ValueError("playlist_actions requires play_next resource state (play_next_atoms)")
-    pn_screen = composer.meta["play_next_atoms"][0]
-
-    # 1. Menu 0x619B (2 rows: Play Next, Play Last — omitting Add to On-The-Go for active OTG row)
-    m6192_rows = pixo_records(composer.get("Menu", 0x6192))
-    if len(m6192_rows) != 3:
-        raise ValueError(f"Expected 3-row Menu 0x6192 for playlist_actions, found {len(m6192_rows)}")
-    composer.put("Menu", 0x619B, struct.pack("<I", 2) + m6192_rows[0] + m6192_rows[1], require_new=True)
-
-    # 2. Root View 0x250D + Views 0x619C (clone of 0x261A) & 0x619B (clone of 0x278D)
-    root_rows = _append_root_view_row(composer, 0x2790, 0x619C)
-    v261a = bytearray(composer.get("View", 0x261A))
-    if (
-        len(v261a) != 96
-        or word(v261a, 0) != 1
-        or word(v261a, 8) != 0x1800
-        or struct.unpack_from("<3I", v261a, 32) != (0, 0x80000002, 1)
-    ):
-        raise ValueError("Unexpected stock View 0x261A layout for playlist_actions")
-    struct.pack_into("<II", v261a, 16, 0x619B, 0xFFFFFFFF)
-    composer.put("View", 0x619C, bytes(v261a), require_new=True)
-
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if (
-        len(v278d) != 84
-        or len(v278d_recs) != 1
-        or len(v278d_recs[0]) != 80
-        or word(v278d_recs[0], 4) != 0x1780
-        or word(v278d_recs[0], 12) != 0xFF1E
-    ):
-        raise ValueError("Unexpected stock View 0x278D layout for playlist_actions")
-    composer.put("View", 0x619B, v278d, require_new=True)
-
-    # 3. TCmd 0x2380: allocate pa_otg_pl_screen and rewrite Atom 1909 (0x0775)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    pa_otg_pl_screen = max(max_atom, 2287)
-    composer.meta["playlist_actions_atoms"] = (pa_otg_pl_screen,)
-
-    finish = b"\x43\x05"
-    title = lambda key: tcmd_call(1751, tcmd_int(0x80), tcmd_int(key))
-    sel_ee = lambda arg, keep=False: tcmd_method(0xEE, arg, owner=0x8B9, keep=keep)
-    read_selected_row = (
-        tcmd_method(0xA8, owner=0x8AA, keep=True) + tcmd_op(0x57, 0) + b"\x51"
-    )
-    cond_ge0 = tcmd_op(0x56, 0) + b"\x3e\x17"
-    encoded_pl = tcmd_int(0x4000) + tcmd_int(12) + b"\x18\x22" + tcmd_op(0x56, 0) + b"\x1c"
-    stage_call = sel_ee(encoded_pl, keep=True) + tcmd_op(0x57, 1) + b"\x51"
-    push_pn = tcmd_method(0x74, tcmd_sym(pn_screen), owner=0x8A9)
-    push_otg = tcmd_method(0x74, tcmd_sym(pa_otg_pl_screen), owner=0x8A9)
-    then_otg = push_otg + tcmd_op(0x06, 3 + len(push_pn))
-    choose_screen = (
-        tcmd_op(0x56, 1)
-        + tcmd_int(2)
-        + b"\x12"
-        + tcmd_op(0x07, 3 + len(then_otg))
-        + then_otg
-        + push_pn
-    )
-    open_seq = title(0x6190) + choose_screen + tcmd_call(1802)
-    stage_and_open = stage_call + tcmd_op(0x56, 1) + tcmd_op(0x07, 3 + len(open_seq)) + open_seq
-    bind_release_noop = tcmd_method(0x68, tcmd_int(3), tcmd_int(0x6F), tcmd_sym(1740), owner=0x8A9)
-    new_1909 = (
-        read_selected_row
-        + cond_ge0
-        + tcmd_op(0x07, 3 + len(stage_and_open))
-        + stage_and_open
-        + bind_release_noop
-        + finish
-    )
-
-    updated_funcs: list[tuple[int, int, int, int, bytes]] = []
-    rewrote_1909 = False
-    for atom, argc, local, stack, code in orig_funcs:
-        if atom == 1909:
-            if (argc, local, stack, len(code)) != (1, 2, 5, 116) or code[114:] != finish:
-                raise ValueError(
-                    f"Unexpected stock Playlist-list TCmd atom 1909 header/size: {(argc, local, stack, len(code))}"
-                )
-            updated_funcs.append((atom, 1, 2, 6, new_1909))
-            rewrote_1909 = True
-        else:
-            updated_funcs.append((atom, argc, local, stack, code))
-    if not rewrote_1909:
-        raise ValueError("Missing stock Playlist-list TCmd atom 1909")
-
-    added = [
-        (pa_otg_pl_screen, 1, 0, 6, _np_screen_bytecode(0x619C, call_atom=False)),
-    ]
-    new_explicit = explicit_ids + (pa_otg_pl_screen,)
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(
-            tcmd_blob,
-            pa_otg_pl_screen + 1,
-            head,
-            new_explicit,
-            footer,
-            updated_funcs + added,
-        ),
-    )
-
-    info = {
-        "feature": "playlist_actions",
-        "root_view_rows": root_rows,
-        "views": ["0x619B", "0x619C"],
-        "menus": ["0x619B"],
-        "tcmd_rewrites": [1909],
-        "tcmd_atoms": [pa_otg_pl_screen],
-    }
-    composer.change_log.append(info)
-    return info
-
-
-def mutate_bt_accessory_resources(composer: PixoResourceComposer) -> dict:
-    """Insert BT Adapter submenu (0x61B9..0x61BD) into Settings Menu 0x278D after Jack Mode / Sound Check."""
-    for k in range(0x61B9, 0x61C0):
-        for tag in composer.headers:
-            if composer.has_key(tag, k):
-                raise ValueError(f"bt_accessory key {tag} 0x{k:04X} already allocated")
-        for code in composer.locales:
-            if composer.has_locale_str(code, k):
-                raise ValueError(f"bt_accessory locale {code!r} Str 0x{k:04X} already allocated")
-
-    # 1. Root View 0x250D + View 0x61BA (screen container from View 0x261A) + View 0x61B9 (list from View 0x278D)
-    root_rows = _append_root_view_row(composer, 0x2790, 0x61BA)
-    v261a = bytearray(composer.get("View", 0x261A))
-    if (
-        len(v261a) != 96
-        or word(v261a, 0) != 1
-        or word(v261a, 8) != 0x1800
-        or struct.unpack_from("<3I", v261a, 32) != (0, 0x80000002, 1)
-    ):
-        raise ValueError("Unexpected stock View 0x261A layout for bt_accessory")
-    struct.pack_into("<II", v261a, 16, 0x61B9, 0xFFFFFFFF)
-    composer.put("View", 0x61BA, bytes(v261a), require_new=True)
-
-    v278d = composer.get("View", 0x278D)
-    v278d_recs = pixo_records(v278d)
-    if (
-        len(v278d) != 84
-        or len(v278d_recs) != 1
-        or word(v278d_recs[0], 4) != 0x1780
-        or word(v278d_recs[0], 12) != 0xFF1E
-    ):
-        raise ValueError("Unexpected stock View 0x278D layout for bt_accessory")
-    composer.put("View", 0x61B9, v278d, require_new=True)
-
-    # 2. TCmd 0x2380: dynamically allocate bt_open / bt_screen after max_atom (>= 2287)
-    tcmd_blob = composer.get("TCmd", 0x2380)
-    max_atom, head, _, _, explicit_ids, footer, orig_funcs = tcmd_parse(tcmd_blob)
-    bt_base = max(max_atom, 2287)
-    bt_open, bt_screen = bt_base, bt_base + 1
-    composer.meta["bt_accessory_atoms"] = (bt_open, bt_screen)
-
-    opening = (
-        tcmd_call(1751, tcmd_int(0x80), tcmd_int(0x61B9))
-        + tcmd_method(0x74, tcmd_sym(bt_screen), owner=0x8A9)
-        + tcmd_call(1802)
-        + b"\x43\x05"
-    )
-    screen = (
-        tcmd_call(1744)
-        + tcmd_method(0x88, tcmd_int(0x261D), owner=0x8AA)
-        + tcmd_call(1718, tcmd_int(0x61BA))
-        + b"\x43\x05"
-    )
-    added = [
-        (bt_open, 1, 0, 4, opening),
-        (bt_screen, 1, 0, 4, screen),
-    ]
-    composer.put(
-        "TCmd",
-        0x2380,
-        tcmd_serialize(
-            tcmd_blob,
-            bt_screen + 1,
-            head,
-            explicit_ids + (bt_open, bt_screen),
-            footer,
-            list(orig_funcs) + added,
-        ),
-    )
-
-    # 3. Insert BT Adapter chevron row in Settings Menu 0x278D after Jack Mode (0x61D4) or Sound Check (0x283E/0xFF9F)
-    rows = pixo_records(composer.get("Menu", 0x278D))
-    jm_idxs = [i for i, r in enumerate(rows) if len(r) == 40 and word(r, 24) == 0x61D4]
-    sc_idxs = [
-        i
-        for i, r in enumerate(rows)
-        if len(r) == 40 and word(r, 24) == 0x283E and word(r, 32) == 0x0000FF9F
-    ]
-    repeat_matches = [r for r in rows if len(r) == 40 and word(r, 24) == 0x27B9]
-    if len(jm_idxs) == 1:
-        insert_at = jm_idxs[0] + 1
-    elif len(jm_idxs) == 0 and len(sc_idxs) == 1:
-        insert_at = sc_idxs[0] + 1
-    else:
-        raise ValueError(
-            f"Unexpected Settings Menu 0x278D layout for bt_accessory (jack_mode={jm_idxs}, sound_check={sc_idxs})"
-        )
-    if len(repeat_matches) != 1:
-        raise ValueError(f"Unexpected Settings Menu 0x278D Repeat count ({len(repeat_matches)})")
-    template = repeat_matches[0]
-    if (word(template, 4), word(template, 8), word(template, 12), word(template, 28)) != (
-        0x26,
-        0x1B42,
-        2007 * 4 + 2,
-        0x2780,
-    ):
-        raise ValueError("Unexpected Settings Menu 0x278D Repeat template row")
-
-    chev = bytearray(template)
-    for off, val in ((12, bt_open * 4 + 2), (16, 0), (20, 0x61B9), (24, 0x61B9), (32, 0x61B9)):
-        struct.pack_into("<I", chev, off, val)
-    new_278d = rows[:insert_at] + [bytes(chev)] + rows[insert_at:]
-    composer.put("Menu", 0x278D, struct.pack("<I", len(new_278d)) + b"".join(new_278d))
-
-    # Build 2-row Menu 0x61B9 (Pin 18 (3.3V) & Wheel Vol)
-    sub_rows = []
-    for key in (0x61BA, 0x61BB):
-        row = bytearray(template)
-        for off, val in ((16, 0), (20, key), (24, key), (32, key)):
-            struct.pack_into("<I", row, off, val)
-        sub_rows.append(bytes(row))
-    composer.put("Menu", 0x61B9, struct.pack("<I", len(sub_rows)) + b"".join(sub_rows), require_new=True)
-
-    # 4. MAIN Str resources 0x61B9..0x61BD (0x61BE..0x61BF unallocated)
-    entries = (
-        (0x61B9, b"BT Adapter\x00"),
-        (0x61BA, b"Pin 18 (3.3V)\x00"),
-        (0x61BB, b"Wheel Vol\x00"),
-        (0x61BC, b"3.3V\x00"),
-        (0x61BD, b"Vol\x00"),
-    )
-    for key, blob in entries:
-        composer.put("Str ", key, blob, require_new=True)
-
-    info = {
-        "feature": "bt_accessory",
-        "root_view_rows": root_rows,
-        "views": ["0x61B9", "0x61BA"],
-        "menus": ["0x278D", "0x61B9"],
-        "menu_278d_row_index": insert_at,
-        "menu_278d_rows": len(new_278d),
-        "menu_61b9_rows": len(sub_rows),
-        "tcmd_atoms": [bt_open, bt_screen],
-        "str_ids": [f"0x{key:04X}" for key, _ in entries],
+        "tcmd_atoms": [un_open, un_leave],
     }
     composer.change_log.append(info)
     return info
@@ -4771,66 +4108,6 @@ def mutate_display_opts_resources(composer: PixoResourceComposer) -> dict:
     return info
 
 
-def mutate_i18n_resources(composer: PixoResourceComposer) -> dict:
-    """Externalize runtime Str IDs to MAIN and emit active-feature localized Str tables."""
-    table_path = PATCHES_DIR / "i18n" / "translations.json"
-    data = json.loads(table_path.read_text(encoding="utf-8"))
-    enabled = set(composer.meta.get("enabled_features", ()))
-
-    main_added: list[str] = []
-    for key_hex, spec in sorted(data["externalized_main"].items(), key=lambda kv: int(kv[0], 16)):
-        if spec["feature"] not in enabled:
-            continue
-        res_id = int(key_hex, 16)
-        blob = spec["text"].encode("utf-8") + b"\x00"
-        composer.put("Str ", res_id, blob, require_new=True)
-        main_added.append(f"0x{res_id:04X}")
-
-    key_owners = {int(k, 16): v for k, v in data["key_owners"].items()}
-    auto_rules = {int(k, 16): v for k, v in data["auto_derive_from_locale"].items()}
-    locale_summary: dict[str, list[str]] = {}
-
-    for locale_4cc, explicit_map in data["locales"].items():
-        if not composer.has_locale(locale_4cc):
-            raise ValueError(f"Unknown Pixo locale 4CC in translations.json: {locale_4cc!r}")
-
-        resolved: dict[int, str] = {}
-        for res_id, rule in sorted(auto_rules.items()):
-            if rule["feature"] not in enabled:
-                continue
-            src_id = int(rule["source_id"], 16)
-            if composer.has_locale_str(locale_4cc, src_id):
-                raw = composer.get_locale_str(locale_4cc, src_id)
-                src_text = raw.rstrip(b"\x00").decode("utf-8")
-                resolved[res_id] = rule["prefix"] + src_text
-
-        for key_hex, text in explicit_map.items():
-            res_id = int(key_hex, 16)
-            owner = key_owners.get(res_id)
-            if owner is None:
-                raise ValueError(f"Missing key_owners entry for Str 0x{res_id:04X}")
-            if owner in enabled:
-                resolved[res_id] = text
-
-        loc_keys: list[str] = []
-        for res_id, text in sorted(resolved.items()):
-            if not composer.has_key("Str ", res_id):
-                raise ValueError(f"Orphan i18n Str 0x{res_id:04X} (missing from MAIN)")
-            composer.put_locale_str(
-                locale_4cc, res_id, text.encode("utf-8") + b"\x00", require_new=True
-            )
-            loc_keys.append(f"0x{res_id:04X}")
-        locale_summary[locale_4cc] = loc_keys
-
-    info = {
-        "feature": "i18n",
-        "main_added": main_added,
-        "locales": locale_summary,
-    }
-    composer.change_log.append(info)
-    return info
-
-
 def build_album_view_feature() -> FeatureSpec:
     """Return the modular FeatureSpec for Now Playing Line 3 Album View (0B code/tail)."""
     return FeatureSpec(
@@ -4839,7 +4116,7 @@ def build_album_view_feature() -> FeatureSpec:
     )
 
 
-def build_gapless_feature(with_letters: bool = False, with_sleep_eot: bool = False) -> FeatureSpec:
+def build_gapless_feature(with_letters: bool = False) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 gapless PCM/DAC + ALAC continuity."""
     gdir = PATCHES_DIR / "gapless"
     idir = gdir / "inline"
@@ -4895,6 +4172,8 @@ def build_gapless_feature(with_letters: bool = False, with_sleep_eot: bool = Fal
 
     branch_hooks = (
         BranchHook(0x085330, 0xE1A00006, "gapless_monitor_request", "bl"),
+        BranchHook(0x08549C, 0xEB00735F, "gapless_early_advance_guard", "bl"),
+        BranchHook(0x0854DC, 0xEB00734F, "gapless_eof_advance_guard", "bl"),
         BranchHook(0x0A41DC, 0xE5C682B6, "gapless_retire_request", "bl"),
         BranchHook(0x0A21F8, 0xEB00CCC1, "gapless_dispose_request", "bl"),
         BranchHook(0x0A22BC, 0x15D002B8, "gapless_defer_old_request", "blne"),
@@ -4945,11 +4224,9 @@ def build_gapless_feature(with_letters: bool = False, with_sleep_eot: bool = Fal
         sorted(
             {h.symbol for h in branch_hooks}
             | {j.symbol for j in overlay_jumps}
-            | {"gapless_store_request_timing"}
+            | {"gapless_store_request_timing", "gapless_advance_is_stale"}
         )
     )
-    if with_sleep_eot:
-        branch_hooks = tuple(h for h in branch_hooks if h.offset != 0x085330)
 
     return FeatureSpec(
         name="gapless",
@@ -4991,48 +4268,31 @@ def build_menu_scroll_feature() -> FeatureSpec:
     )
 
 
-def build_artists_comp_feature(with_media_filter: bool = False) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Artists compilation exclusion + All-row guard."""
+def build_artists_comp_feature() -> FeatureSpec:
+    """Return the FeatureSpec for Compilations: Settings toggle, Artists filter, Music -> Compilations."""
     adir = PATCHES_DIR / "artists_comp"
-    branch_hooks = [BranchHook(0x0BEB30, 0x0A00000D, "artists_all_guard", "beq")]
-    if not with_media_filter:
-        branch_hooks.insert(0, BranchHook(0x048E38, 0xE28D2008, "artists_filter_hook", "b"))
     return FeatureSpec(
         name="artists_comp",
+        c_sources=(adir / "compilations.c",),
         asm_sources=(adir / "artists_comp_hooks.S",),
-        keep_symbols=("artists_filter_hook", "artists_all_guard"),
-        branch_hooks=tuple(branch_hooks),
-    )
-
-
-def build_media_filter_feature(with_artists_comp: bool = False) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Podcast & Audiobook filtering in Music lists."""
-    mdir = PATCHES_DIR / "media_filter"
-    return FeatureSpec(
-        name="media_filter",
-        asm_sources=(mdir / "media_filter_hooks.S",),
-        defines=("MEDIA_FILTER_WITH_ARTISTS_COMP",) if with_artists_comp else (),
         keep_symbols=(
-            "media_mhit_flags_hook",
-            "media_path_hook",
-            "audiobooks_is_audiobook_hook",
-            "named_index_filter_hook",
-            "media_item_is_excluded",
-            "songs_media_filter_hook",
-            "queue_media_filter_hook",
-            "otg_single_media_filter_hook",
-            "count_media_filter_hook",
+            "artists_filter_hook",
+            "artists_all_guard",
+            "compilations_artist_match_hook",
+            "compilations_settings_get_hook",
+            "compilations_settings_set_hook",
+            "compilations_script",
+            "compilations_set",
+            "compilations_get",
+            "compilations_playlist_count_hook",
         ),
         branch_hooks=(
-            BranchHook(0x0B05E8, 0xE5C400A6, "media_mhit_flags_hook", "b"),
-            BranchHook(0x0A69D4, 0xEBFF9AED, "media_path_hook", "bl"),
-            BranchHook(0x0482AC, 0xEB011315, "audiobooks_is_audiobook_hook", "bl"),
-            BranchHook(0x048E38, 0xE28D2008, "named_index_filter_hook", "b"),
-            BranchHook(0x04A7BC, 0xE3500000, "songs_media_filter_hook", "b"),
-            BranchHook(0x047A54, 0xE3500000, "queue_media_filter_hook", "b"),
-            BranchHook(0x046454, 0xE3500000, "otg_single_media_filter_hook", "b"),
-            BranchHook(0x04C4B4, 0xE3500000, "count_media_filter_hook", "b"),
+            BranchHook(0x048E38, 0xE28D2008, "artists_filter_hook", "b"),
+            BranchHook(0x0BEB30, 0x0A00000D, "artists_all_guard", "beq"),
+            BranchHook(0x04C6A8, 0xEBFFD18B, "compilations_artist_match_hook", "bl"),
+            BranchHook(0x0C8364, 0xEBFE98C8, "compilations_playlist_count_hook", "bl"),
         ),
+        resource_mutator=mutate_artists_comp_resources,
     )
 
 
@@ -5041,34 +4301,6 @@ def build_hold_menu_feature() -> FeatureSpec:
     return FeatureSpec(
         name="hold_menu",
         resource_mutator=mutate_hold_menu_resources,
-    )
-
-
-def build_volume_limit_feature(
-    with_iem_audio: bool = False, with_bt_accessory: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 persistent Volume Limit + WM8711LG post-trim ceiling."""
-    vdir = PATCHES_DIR / "volume_limit"
-    c_sources = [vdir / "volume.c"]
-    asm_sources: list[Path] = []
-    defines = ("VOL_LIMIT_WITH_BT_ACC",) if with_bt_accessory else ()
-    keep_syms = ["volume_load", "volume_control", "g_vol_limit_cap"]
-    branch_hooks = [BranchHook(0x088D68, 0xEB0098DB, "volume_load", "bl")]
-    if not with_iem_audio:
-        c_sources.append(vdir / "volume_output.c")
-        asm_sources.append(vdir / "volume_hooks.S")
-        keep_syms.extend(["volume_wm8711_vol_hook", "volume_wm8711_vol"])
-        if not with_bt_accessory:
-            branch_hooks.append(BranchHook(0x146440, 0xE92D407C, "volume_wm8711_vol_hook", "b"))
-    return FeatureSpec(
-        name="volume_limit",
-        c_sources=tuple(c_sources),
-        asm_sources=tuple(asm_sources),
-        defines=defines,
-        keep_symbols=tuple(keep_syms),
-        branch_hooks=tuple(branch_hooks),
-        ptr_edits=(PtrEdit(0x1C7DC8, 0x0001BACC, "volume_control"),),
-        resource_mutator=mutate_volume_limit_resources,
     )
 
 
@@ -5104,18 +4336,16 @@ def build_perf_fixes_feature() -> FeatureSpec:
 
 
 def build_np_actions_feature(
-    with_otg: bool = False,
-    with_media_actions: bool = False,
-    with_media_restart: bool = False,
     with_browse_backstack: bool = False,
+    with_compilations: bool = False,
 ) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 Hold-Center Now Playing actions."""
     ptr_edits: list[PtrEdit] = []
-    if not with_media_restart:
-        ptr_edits.append(PtrEdit(0x1C7EBC, 0x000BEAFC, "actions_artist"))
-    if not with_otg and not with_media_actions:
-        ptr_edits.append(PtrEdit(0x1C7EC4, 0x000BE920, "actions_album"))
+    ptr_edits.append(PtrEdit(0x1C7EBC, 0x000BEAFC, "actions_artist"))
+    ptr_edits.append(PtrEdit(0x1C7EC4, 0x000BE920, "actions_album"))
     defines = ("FEATURE_BROWSE_BACKSTACK",) if with_browse_backstack else ()
+    if with_compilations:
+        defines += ("FEATURE_COMPILATIONS",)
     return FeatureSpec(
         name="np_actions",
         c_sources=(PATCHES_DIR / "np_actions" / "actions.c",),
@@ -5126,28 +4356,7 @@ def build_np_actions_feature(
     )
 
 
-def build_sleep_shortcut_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Hold-Center Sleep Timer shortcut."""
-    return FeatureSpec(
-        name="sleep_shortcut",
-        resource_mutator=mutate_sleep_shortcut_resources,
-    )
-
-
-def build_otg_actions_feature(with_media_actions: bool = False) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Hold-Center contextual On-The-Go add/remove."""
-    ptr_edits = () if with_media_actions else (PtrEdit(0x1C7EC4, 0x000BE920, "otg_album"),)
-    return FeatureSpec(
-        name="otg_actions",
-        c_sources=(PATCHES_DIR / "otg_actions" / "otg.c",),
-        keep_symbols=("otg_album",),
-        ptr_edits=ptr_edits,
-        resource_mutator=mutate_otg_actions_resources,
-    )
-
-
 def build_letters_scroll_feature(
-    with_discs: bool = False,
     with_hotpaths: bool = False,
     with_artist_chrono: bool = False,
 ) -> FeatureSpec:
@@ -5163,7 +4372,7 @@ def build_letters_scroll_feature(
     ]
     if not with_hotpaths:
         branch_hooks.append(BranchHook(0x048F38, 0xE1A00004, "letters_index_accept", "b"))
-    if not with_discs and not with_artist_chrono:
+    if not with_artist_chrono:
         branch_hooks.append(BranchHook(0x0824F0, 0xE3550000, "letters_wheel_hook", "b"))
 
     rel_vtable_edits = [
@@ -5171,10 +4380,9 @@ def build_letters_scroll_feature(
         RelVtableEdit(0x028EB8, 0x028E24, 0x00076578, "letters_visibility"),
         RelVtableEdit(0x028F84, 0x028E24, 0x00052454, "letters_key"),
     ]
-    if not with_discs:
-        rel_vtable_edits.append(
-            RelVtableEdit(0x028E84, 0x028E24, 0x00031CE0, "letters_draw")
-        )
+    rel_vtable_edits.append(
+        RelVtableEdit(0x028E84, 0x028E24, 0x00031CE0, "letters_draw")
+    )
 
     return FeatureSpec(
         name="letters_scroll",
@@ -5214,59 +4422,6 @@ def build_letters_scroll_feature(
     )
 
 
-def build_disc_headings_feature(
-    with_i18n: bool = False, with_artist_chrono: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Album Songs disc headings & numeric quick scroll."""
-    ddir = PATCHES_DIR / "disc_headings"
-    qdir = PATCHES_DIR / "quick_scroll"
-    branch_hooks = [
-        BranchHook(0x04A758, 0xEB012FDB, "discs_index_alloc", "bl"),
-        BranchHook(0x04A7E0, 0xE5A49AAC, "discs_publish_hook", "b"),
-        BranchHook(0x071288, 0xE1A00005, "discs_count_hook", "b"),
-        BranchHook(0x0729E0, 0xEB007D8C, "discs_selected_song", "bl"),
-        BranchHook(0x0976F4, 0xE594209C, "discs_previous_min_hook", "b"),
-        BranchHook(0x0B9374, 0xE28D1004, "discs_reveal_hook", "b"),
-    ]
-    if not with_artist_chrono:
-        branch_hooks.append(BranchHook(0x0824F0, 0xE3550000, "discs_fast_wheel_hook", "b"))
-    return FeatureSpec(
-        name="disc_headings",
-        c_sources=(
-            ddir / "disc_separators.c",
-            ddir / "disc_render.c",
-            ddir / "disc_fast_scroll.c",
-        ),
-        asm_sources=(ddir / "disc_hooks.S",),
-        include_dirs=(ddir, qdir),
-        defines=("ENABLE_I18N",) if with_i18n else (),
-        keep_symbols=(
-            "discs_index_alloc",
-            "discs_publish_hook",
-            "discs_count_hook",
-            "discs_selected_song",
-            "discs_previous_min_hook",
-            "discs_reveal_hook",
-            "discs_fast_wheel_hook",
-            "discs_fast_wheel",
-            "discs_fast_draw",
-            "discs_select",
-            "discs_draw_row",
-            "discs_model_property",
-            "discs_flash_song",
-            "discs_header_draw",
-        ),
-        branch_hooks=tuple(branch_hooks),
-        rel_vtable_edits=(
-            RelVtableEdit(0x028E84, 0x028E24, 0x00031CE0, "discs_fast_draw"),
-            RelVtableEdit(0x028F54, 0x028E24, 0x000A118C, "discs_select"),
-            RelVtableEdit(0x028F90, 0x028E24, 0x0002E890, "discs_draw_row"),
-            RelVtableEdit(0x023384, 0x023334, 0x0004CA38, "discs_model_property"),
-            RelVtableEdit(0x024160, 0x024040, 0x00040244, "discs_flash_song"),
-        ),
-    )
-
-
 def build_scroll_hotpaths_feature() -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 Album index ASCII/host-hint fast path."""
     qdir = PATCHES_DIR / "quick_scroll"
@@ -5282,7 +4437,7 @@ def build_scroll_hotpaths_feature() -> FeatureSpec:
 
 def build_lcd_serialization_feature() -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 HD66753 LCD mutex serialization."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
+    cdir = PATCHES_DIR / "lcd_serialization"
     return FeatureSpec(
         name="lcd_serialization",
         c_sources=(cdir / "lcd_serialization.c",),
@@ -5308,255 +4463,6 @@ def build_lcd_serialization_feature() -> FeatureSpec:
             BranchHook(0x14B788, 0xE59F10D8, "lcd_power", "b"),
             BranchHook(0x14B8E4, 0xE92D4070, "lcd_contrast", "b"),
         ),
-    )
-
-
-def build_timer_recovery_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Pomodoro UI timer delivery recovery."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
-    return FeatureSpec(
-        name="timer_recovery",
-        c_sources=(cdir / "timer_recovery.c",),
-        include_dirs=(cdir,),
-        keep_symbols=("pomo_timer_deliver",),
-        branch_hooks=(
-            BranchHook(0x0D204C, 0xEB000003, "pomo_timer_deliver", "bl"),
-        ),
-        insn_edits=(
-            InsnEdit(0x0D2050, 0xE1A00004, "nop"),
-            InsnEdit(0x0D2054, 0xEBFF2084, "nop"),
-        ),
-    )
-
-
-def build_alarm_light_feature(
-    with_media_actions: bool = False, with_skip_guard: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Alarm Backlight wake illumination & Settings toggle."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
-    branch_hooks = [
-        BranchHook(0x1504A4, 0x1BFD115F, "alarm_wake", "blne"),
-        BranchHook(0x15051C, 0x1BFD1141, "alarm_wake", "blne"),
-        BranchHook(0x0B8078, 0xE5900058, "alarm_home_reset", "b"),
-    ]
-    if not (with_media_actions or with_skip_guard):
-        branch_hooks[2:2] = [
-            BranchHook(0x070A30, 0xE3A00000, "alarm_get_hook", "b"),
-            BranchHook(0x0C5EA8, 0xE3A08000, "alarm_set_hook", "b"),
-        ]
-    return FeatureSpec(
-        name="alarm_light",
-        c_sources=(cdir / "alarm_light.c",),
-        asm_sources=(cdir / "alarm_light_hooks.S",),
-        keep_symbols=(
-            "alarm_wake",
-            "alarm_get_hook",
-            "alarm_set_hook",
-            "alarm_home_reset",
-            "alarm_set",
-        ),
-        branch_hooks=tuple(branch_hooks),
-        resource_mutator=mutate_alarm_light_resources,
-    )
-
-
-def build_media_actions_feature(
-    with_otg: bool = False, with_alarm_light: bool = False, with_skip_guard: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Podcast & Audiobook Hold-Center sheets + Repeat One."""
-    mdir = PATCHES_DIR / "media_actions"
-    defines: list[str] = []
-    if with_otg:
-        defines.append("MEDIA_ACTIONS_WITH_OTG")
-    if with_alarm_light:
-        defines.append("MEDIA_ACTIONS_WITH_ALARM_LIGHT")
-    return FeatureSpec(
-        name="media_actions",
-        c_sources=(mdir / "media_actions.c",),
-        asm_sources=(mdir / "repeat_one_hooks.S",),
-        defines=tuple(defines),
-        keep_symbols=(
-            "media_album",
-            "repeat_one_get_hook",
-            "repeat_one_set_hook",
-            "repeat_one_set",
-        ),
-        branch_hooks=(
-            ()
-            if with_skip_guard
-            else (
-                BranchHook(0x070A30, 0xE3A00000, "repeat_one_get_hook", "b"),
-                BranchHook(0x0C5EA8, 0xE3A08000, "repeat_one_set_hook", "b"),
-            )
-        ),
-        ptr_edits=(PtrEdit(0x1C7EC4, 0x000BE920, "media_album"),),
-        resource_mutator=mutate_media_actions_resources,
-    )
-
-
-def build_skip_guard_feature(
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
-    with_header_battery: bool = False,
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for Podcast & Audiobook fixed-interval Skip Guard."""
-    sdir = PATCHES_DIR / "skip_guard"
-    defines: list[str] = []
-    if with_media_actions:
-        defines.append("SKIP_GUARD_NEXT_MEDIA_ACTIONS")
-    elif with_alarm_light:
-        defines.append("SKIP_GUARD_NEXT_ALARM_LIGHT")
-    return FeatureSpec(
-        name="skip_guard",
-        c_sources=(sdir / "skip_guard.c",),
-        asm_sources=(sdir / "skip_guard_hooks.S",),
-        defines=tuple(defines),
-        keep_symbols=(
-            "skip_guard_next",
-            "skip_guard_prev",
-            "skip_guard_get_hook",
-            "skip_guard_set_hook",
-            "skip_guard_set",
-        ),
-        branch_hooks=(
-            ()
-            if with_header_battery
-            else (
-                BranchHook(0x070A30, 0xE3A00000, "skip_guard_get_hook", "b"),
-                BranchHook(0x0C5EA8, 0xE3A08000, "skip_guard_set_hook", "b"),
-            )
-        ),
-        ptr_edits=(
-            PtrEdit(0x1C7F34, 0x00098E8C, "skip_guard_next"),
-            PtrEdit(0x1C7F38, 0x000A6FA0, "skip_guard_prev"),
-        ),
-        resource_mutator=mutate_skip_guard_resources,
-    )
-
-
-def build_alarm_pattern_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 AsyncPiezo synchronized alarm light pattern."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
-    tone_sites = (
-        (0x14F738, 0xEBFD46D1),
-        (0x14F77C, 0xEBFD46C0),
-        (0x14F788, 0xEBFD46BD),
-        (0x14F794, 0xEBFD46BA),
-        (0x14F7A0, 0xEBFD46B7),
-        (0x14F7AC, 0xEBFD46B4),
-        (0x14F7B8, 0xEBFD46B1),
-        (0x14F7C4, 0xEBFD46AE),
-        (0x14F7D0, 0xEBFD46AB),
-    )
-    return FeatureSpec(
-        name="alarm_pattern",
-        c_sources=(cdir / "alarm_pattern.c",),
-        asm_sources=(cdir / "alarm_pattern_hooks.S",),
-        keep_symbols=(
-            "pomo_alarm_pattern",
-            "alarm_tone_request",
-            "alarm_duration_hook",
-            "alarm_timer_hook",
-            "alarm_advance_hook",
-            "alarm_finish_hook",
-            "alarm_cancel_hook",
-            "alarm_flash_active",
-        ),
-        branch_hooks=(
-            *(BranchHook(off, exp, "alarm_tone_request", "bl") for off, exp in tone_sites),
-            BranchHook(0x0A9750, 0xE7915106, "alarm_duration_hook", "bl"),
-            BranchHook(0x0A9784, 0xE5810008, "alarm_timer_hook", "bl"),
-            BranchHook(0x150170, 0xEBFD6562, "alarm_advance_hook", "bl"),
-            BranchHook(0x0A9738, 0xEBFED2F5, "alarm_finish_hook", "bl"),
-            BranchHook(0x1500F0, 0x05857008, "alarm_cancel_hook", "bleq"),
-        ),
-    )
-
-
-def build_pomodoro_feature(
-    with_alarm_pattern: bool = False, with_i18n: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Clock Pomodoro interval timer."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
-    defines: list[str] = []
-    if with_alarm_pattern:
-        defines.append("POMO_USE_ALARM_PATTERN")
-    if with_i18n:
-        defines.append("ENABLE_I18N")
-    return FeatureSpec(
-        name="pomodoro",
-        c_sources=(cdir / "runtime.c", cdir / "ui.c"),
-        asm_sources=(cdir / "hooks.S",),
-        include_dirs=(cdir,),
-        defines=tuple(defines),
-        keep_symbols=(
-            "pomo_boot_hook",
-            "pomo_background_hook",
-            "pomo_set_clock",
-            "pomo_set_zone",
-            "pomo_dispatch",
-            "pomo_ui_event",
-            "pomo_property",
-            "pomo_alarms",
-            "pomo_state",
-            "pomo_ui_timer",
-            "pomo_ui_visible",
-        ),
-        branch_hooks=(
-            BranchHook(0x088270, 0xE3A00F49, "pomo_boot_hook", "bl"),
-            BranchHook(0x150568, 0xEAFFFFBA, "pomo_background_hook", "b"),
-            BranchHook(0x0C61E4, 0xE92D4030, "pomo_set_clock", "b"),
-            BranchHook(0x0DA84C, 0xE92D40FE, "pomo_set_zone", "b"),
-            BranchHook(0x08C678, 0xEB002D46, "pomo_dispatch", "bl"),
-        ),
-        insn_edits=(
-            InsnEdit(0x02E668, 0xE3570005, "cmp r7, #6"),
-            InsnEdit(0x088264, 0xE3500005, "cmp r0, #6"),
-        ),
-        ptr_edits=(
-            PtrEdit(0x02E7A8, 0x103C9884, "pomo_alarms"),
-            PtrEdit(0x03C5BC, 0x103C9884, "pomo_alarms"),
-            PtrEdit(0x0882BC, 0x103C9884, "pomo_alarms"),
-            PtrEdit(0x0B7BD8, 0x103C9884, "pomo_alarms"),
-            PtrEdit(0x0C6364, 0x103C9884, "pomo_alarms"),
-            PtrEdit(0x150574, 0x103C9884, "pomo_alarms"),
-        ),
-        rel_vtable_edits=(
-            RelVtableEdit(0x0257D0, 0x0257AC, 0x000571A8, "pomo_ui_event"),
-            RelVtableEdit(0x0257FC, 0x0257AC, 0x0004B684, "pomo_property"),
-        ),
-        resource_mutator=mutate_pomodoro_resources,
-    )
-
-
-def build_clock_shortcuts_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Clock Main Menu shortcuts & indented customization."""
-    cdir = PATCHES_DIR / "clock_pomodoro"
-    return FeatureSpec(
-        name="clock_shortcuts",
-        asm_sources=(cdir / "home_shortcuts.S",),
-        keep_symbols=(
-            "pomo_home_mask",
-            "pomo_home_alarm_mask",
-            "pomo_home_sleep_mask",
-            "pomo_home_date_mask",
-            "pomo_home_getter",
-        ),
-        branch_hooks=(
-            BranchHook(0x068850, 0xEA00003F, "pomo_home_mask", "b"),
-            BranchHook(0x06889C, 0xEA00002C, "pomo_home_alarm_mask", "b"),
-            BranchHook(0x0688A0, 0xEA00002B, "pomo_home_sleep_mask", "b"),
-            BranchHook(0x0688A4, 0xEA00002A, "pomo_home_date_mask", "b"),
-            BranchHook(0x06FFE0, 0x1A000292, "pomo_home_getter", "bne"),
-        ),
-        insn_edits=(
-            InsnEdit(0x06FF58, 0xEA0002B4, "b 0x7099c"),
-            InsnEdit(0x0C5290, 0xEA000304, "b 0xc5e40"),
-            InsnEdit(0x0C52F4, 0xEA0002EB, "b 0xc5e40"),
-            InsnEdit(0x0C52F8, 0xEA0002EA, "b 0xc5e40"),
-            InsnEdit(0x0C52FC, 0xEA0002E9, "b 0xc5e40"),
-        ),
-        resource_mutator=mutate_clock_shortcuts_resources,
     )
 
 
@@ -5601,7 +4507,6 @@ def build_about_battery_feature(with_header_battery: bool = False) -> FeatureSpe
 
 def build_play_next_feature(
     with_gapless: bool = False,
-    with_media_filter: bool = False,
     with_queue_actions: bool = False,
     with_browse_actions: bool = False,
     with_artist_chrono: bool = False,
@@ -5614,8 +4519,6 @@ def build_play_next_feature(
     keep_syms = ["play_next_dispatch"]
     if with_gapless:
         defines.append("PLAY_NEXT_WITH_GAPLESS")
-    if with_media_filter:
-        defines.append("PLAY_NEXT_WITH_MEDIA_FILTER")
     if with_queue_actions:
         defines.append("PLAY_NEXT_WITH_QUEUE_ACTIONS")
     if with_browse_actions:
@@ -5624,13 +4527,11 @@ def build_play_next_feature(
             defines.append("PLAY_NEXT_WITH_BROWSE_BACKSTACK")
     if with_artist_chrono:
         defines.append("PLAY_NEXT_WITH_ARTIST_CHRONO")
+    if with_playlist_actions:
+        defines.append("PLAY_NEXT_WITH_PLAYLIST_ACTIONS")
     if with_up_next:
         defines.append("PLAY_NEXT_WITH_UP_NEXT")
         keep_syms.append("play_next_detach_otg_queue")
-    if with_playlist_actions:
-        defines.append("PLAY_NEXT_WITH_PLAYLIST_ACTIONS")
-        if "play_next_detach_otg_queue" not in keep_syms:
-            keep_syms.append("play_next_detach_otg_queue")
     return FeatureSpec(
         name="play_next",
         c_sources=(PATCHES_DIR / "play_next" / "play_next.c",),
@@ -5641,19 +4542,19 @@ def build_play_next_feature(
     )
 
 
+def build_playlist_actions_feature() -> FeatureSpec:
+    """Return the modular FeatureSpec for the Music -> Playlists Hold-Center action sheet."""
+    return FeatureSpec(
+        name="playlist_actions",
+        resource_mutator=mutate_playlist_actions_resources,
+    )
+
+
 def build_queue_actions_feature() -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 Play Last & Album-list Hold-Center queue actions."""
     return FeatureSpec(
         name="queue_actions",
         resource_mutator=mutate_queue_actions_resources,
-    )
-
-
-def build_playlist_actions_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Music->Playlists Hold-Center action sheet."""
-    return FeatureSpec(
-        name="playlist_actions",
-        resource_mutator=mutate_playlist_actions_resources,
     )
 
 
@@ -5667,27 +4568,19 @@ def build_browse_actions_feature() -> FeatureSpec:
 
 def build_header_battery_feature(
     with_about_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
     with_jack_resume: bool = False,
     with_hw_tone: bool = False,
     with_artist_chrono: bool = False,
-    with_iem_audio: bool = False,
-    with_bt_accessory: bool = False,
     with_display_opts: bool = False,
+    with_compilations: bool = False,
 ) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 live header-bar battery percentage."""
     hdir = PATCHES_DIR / "header_battery"
     defines: list[str] = []
+    if with_compilations:
+        defines.append("HEADER_BATTERY_NEXT_COMPILATIONS")
     if with_about_battery:
         defines.append("HEADER_BATTERY_NEXT_ABOUT_BATTERY")
-    if with_skip_guard:
-        defines.append("HEADER_BATTERY_NEXT_SKIP_GUARD")
-    elif with_media_actions:
-        defines.append("HEADER_BATTERY_NEXT_MEDIA_ACTIONS")
-    elif with_alarm_light:
-        defines.append("HEADER_BATTERY_NEXT_ALARM_LIGHT")
     branch_hooks = [
         BranchHook(0x03BEB4, 0xE92D4038, "header_battery_select_hook", "b"),
         BranchHook(0x0DA800, 0xE92D40F8, "header_battery_update_all_hook", "b"),
@@ -5699,8 +4592,6 @@ def build_header_battery_feature(
         not with_jack_resume
         and not with_hw_tone
         and not with_artist_chrono
-        and not with_iem_audio
-        and not with_bt_accessory
         and not with_display_opts
     ):
         branch_hooks.extend([
@@ -5744,63 +4635,10 @@ def build_header_battery_feature(
     )
 
 
-def build_sleep_eot_feature(
-    with_gapless: bool = False, with_bt_accessory: bool = False
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 End-of-Track Sleep Timer."""
-    sdir = PATCHES_DIR / "sleep_eot"
-    branch_hooks = [
-        BranchHook(0x0705AC, 0xE1510000, "sleep_eot_settings_get_hook", "b"),
-        BranchHook(0x0C5A40, 0xE1D500B0, "sleep_eot_settings_set_hook", "b"),
-        BranchHook(0x08549C, 0xEB00735F, "sleep_eot_early_advance_hook", "bl"),
-        BranchHook(0x0854DC, 0xEB00734F, "sleep_eot_eof_advance_hook", "bl"),
-    ]
-    if not with_bt_accessory:
-        branch_hooks.insert(2, BranchHook(0x0CA444, 0xE92D4010, "sleep_eot_do_sleep_hook", "b"))
-    keep_syms = [
-        "sleep_eot_settings_get_hook",
-        "sleep_eot_settings_set_hook",
-        "sleep_eot_do_sleep_hook",
-        "sleep_eot_early_advance_hook",
-        "sleep_eot_eof_advance_hook",
-        "sleep_eot_settings_set",
-        "sleep_eot_on_natural_eof",
-        "g_sleep_eot_armed",
-    ]
-    if with_gapless:
-        branch_hooks.append(BranchHook(0x085330, 0xE1A00006, "sleep_eot_monitor_hook", "bl"))
-        keep_syms.append("sleep_eot_monitor_hook")
-    return FeatureSpec(
-        name="sleep_eot",
-        c_sources=(sdir / "sleep_eot.c",),
-        asm_sources=(sdir / "sleep_eot_hooks.S",),
-        defines=("SLEEP_EOT_WITH_GAPLESS",) if with_gapless else (),
-        keep_symbols=tuple(keep_syms),
-        branch_hooks=tuple(branch_hooks),
-        resource_mutator=mutate_sleep_eot_resources,
-    )
-
-
-def build_media_restart_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for Spoken-Word Now Playing Start Over (0:00 seek + bookmark reset)."""
-    return FeatureSpec(
-        name="media_restart",
-        c_sources=(PATCHES_DIR / "media_restart" / "media_restart.c",),
-        keep_symbols=("media_restart_artist",),
-        ptr_edits=(PtrEdit(0x1C7EBC, 0x000BEAFC, "media_restart_artist"),),
-        resource_mutator=mutate_media_restart_resources,
-    )
-
-
 def build_jack_resume_feature(
     with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
     with_hw_tone: bool = False,
     with_artist_chrono: bool = False,
-    with_iem_audio: bool = False,
-    with_bt_accessory: bool = False,
     with_display_opts: bool = False,
 ) -> FeatureSpec:
     """Return the modular FeatureSpec for 3-state Headphone Jack Mode & auto-resume."""
@@ -5808,12 +4646,6 @@ def build_jack_resume_feature(
     defines: list[str] = []
     if with_header_battery:
         defines.append("JACK_RESUME_NEXT_HEADER_BATTERY")
-    elif with_skip_guard:
-        defines.append("JACK_RESUME_NEXT_SKIP_GUARD")
-    elif with_media_actions:
-        defines.append("JACK_RESUME_NEXT_MEDIA_ACTIONS")
-    elif with_alarm_light:
-        defines.append("JACK_RESUME_NEXT_ALARM_LIGHT")
     branch_hooks = [
         BranchHook(0x07AA6C, 0xE92D4010, "jack_resume_jack_hook", "b"),
         BranchHook(0x0A2E00, 0xE92D40F8, "jack_resume_toggle_pause_hook", "b"),
@@ -5826,8 +4658,6 @@ def build_jack_resume_feature(
     if (
         not with_hw_tone
         and not with_artist_chrono
-        and not with_iem_audio
-        and not with_bt_accessory
         and not with_display_opts
     ):
         branch_hooks.extend([
@@ -5861,78 +4691,30 @@ def build_jack_resume_feature(
     )
 
 
-def build_np_spoken_meta_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for Podcast release dates & Audiobook chapter/part metadata."""
-    ndir = PATCHES_DIR / "np_spoken_meta"
-    return FeatureSpec(
-        name="np_spoken_meta",
-        c_sources=(ndir / "np_spoken_meta.c",),
-        asm_sources=(ndir / "np_spoken_meta_hooks.S",),
-        keep_symbols=(
-            "np_meta_line2_hook",
-            "np_meta_line3_hook",
-            "np_meta_counter_hook",
-            "np_meta_refresh_hook",
-            "np_format_hfs_date",
-            "np_meta_fill_counter",
-            "np_meta_fill_line2",
-            "np_meta_fill_line3",
-            "np_meta_on_refresh",
-            "g_np_meta",
-        ),
-        branch_hooks=(
-            BranchHook(0x0714C8, 0xE2851E40, "np_meta_line2_hook", "b"),
-            BranchHook(0x0714D8, 0xE2851E40, "np_meta_line3_hook", "b"),
-            BranchHook(0x07154C, 0xEBFFE176, "np_meta_counter_hook", "b"),
-            BranchHook(0x0CAAE0, 0xE92D4038, "np_meta_refresh_hook", "b"),
-        ),
-        insn_edits=(
-            InsnEdit(0x08D57C, 0x13100001, "tstne r0, #0x11"),
-            InsnEdit(0x0D9524, 0x0A000003, "b 0x000D9538"),
-        ),
-        resource_mutator=mutate_np_spoken_meta_resources,
-    )
-
-
 def build_hw_tone_feature(
     with_jack_resume: bool = False,
     with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
     with_artist_chrono: bool = False,
-    with_iem_audio: bool = False,
-    with_bt_accessory: bool = False,
     with_display_opts: bool = False,
 ) -> FeatureSpec:
     """Return the modular FeatureSpec for PP5022 COP Shelving Biquad EQ & zero-clipping Tone Control."""
     hdir = PATCHES_DIR / "hw_tone"
     defines: list[str] = []
-    if with_iem_audio:
-        defines.append("HW_TONE_WITH_IEM_AUDIO")
-    if with_bt_accessory:
-        defines.append("HW_TONE_WITH_BT_ACC")
     if with_jack_resume:
         defines.append("HW_TONE_NEXT_JACK_RESUME")
     elif with_header_battery:
         defines.append("HW_TONE_NEXT_HEADER_BATTERY")
-    elif with_skip_guard:
-        defines.append("HW_TONE_NEXT_SKIP_GUARD")
-    elif with_media_actions:
-        defines.append("HW_TONE_NEXT_MEDIA_ACTIONS")
-    elif with_alarm_light:
-        defines.append("HW_TONE_NEXT_ALARM_LIGHT")
     branch_hooks = [
         BranchHook(0x151424, 0xEBFB3E19, "hw_tone_pcm_hook", "bl"),
         BranchHook(0x14E8B8, 0xE92D4070, "hw_tone_output_stop_hook", "b"),
         BranchHook(0x13B504, 0xE59F1010, "hw_tone_reset_outptrs_hook", "b"),
     ]
-    if not with_iem_audio and not with_bt_accessory and not with_display_opts:
+    if not with_display_opts:
         branch_hooks.extend([
             BranchHook(0x0AF228, 0xE8BD8070, "hw_tone_prefs_load_hook", "b"),
             BranchHook(0x088CCC, 0xE8BD8038, "hw_tone_prefs_reset_hook", "b"),
         ])
-    if not with_artist_chrono and not with_iem_audio and not with_bt_accessory and not with_display_opts:
+    if not with_artist_chrono and not with_display_opts:
         branch_hooks.extend([
             BranchHook(0x070A30, 0xE3A00000, "hw_tone_settings_get_hook", "b"),
             BranchHook(0x0C5EA8, 0xE3A08000, "hw_tone_settings_set_hook", "b"),
@@ -5976,40 +4758,23 @@ def build_hw_tone_feature(
 
 
 def build_artist_chrono_feature(
-    with_media_filter: bool = False,
     with_letters_scroll: bool = False,
-    with_disc_headings: bool = False,
     with_hw_tone: bool = False,
     with_jack_resume: bool = False,
     with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
-    with_iem_audio: bool = False,
-    with_bt_accessory: bool = False,
     with_display_opts: bool = False,
 ) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 chronological Artist albums & All-songs ordering."""
     adir = PATCHES_DIR / "artist_chrono"
     defines: list[str] = []
-    if with_media_filter:
-        defines.append("ARTIST_CHRONO_WITH_MEDIA_FILTER")
     if with_letters_scroll:
         defines.append("ARTIST_CHRONO_WITH_LETTERS_SCROLL")
-        if with_disc_headings:
-            defines.append("ARTIST_CHRONO_WHEEL_NEXT_DISCS")
     if with_hw_tone:
         defines.append("ARTIST_CHRONO_NEXT_HW_TONE")
     elif with_jack_resume:
         defines.append("ARTIST_CHRONO_NEXT_JACK_RESUME")
     elif with_header_battery:
         defines.append("ARTIST_CHRONO_NEXT_HEADER_BATTERY")
-    elif with_skip_guard:
-        defines.append("ARTIST_CHRONO_NEXT_SKIP_GUARD")
-    elif with_media_actions:
-        defines.append("ARTIST_CHRONO_NEXT_MEDIA_ACTIONS")
-    elif with_alarm_light:
-        defines.append("ARTIST_CHRONO_NEXT_ALARM_LIGHT")
 
     branch_hooks = [
         BranchHook(0x048F58, 0xEB023C84, "artist_chrono_album_index_hook", "bl"),
@@ -6017,7 +4782,7 @@ def build_artist_chrono_feature(
         BranchHook(0x047980, 0xE92D4FFF, "artist_chrono_copy_matching_hook", "b"),
         BranchHook(0x0463F8, 0xE92D4FF8, "artist_chrono_copy_nth_hook", "b"),
     ]
-    if not with_iem_audio and not with_bt_accessory and not with_display_opts:
+    if not with_display_opts:
         branch_hooks.extend([
             BranchHook(0x070A30, 0xE3A00000, "artist_chrono_settings_get_hook", "b"),
             BranchHook(0x0C5EA8, 0xE3A08000, "artist_chrono_settings_set_hook", "b"),
@@ -6052,13 +4817,14 @@ def build_artist_chrono_feature(
     )
 
 
-def build_browse_backstack_feature() -> FeatureSpec:
+def build_browse_backstack_feature(with_search: bool = False) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 single-detour browse backstack restore."""
     bdir = PATCHES_DIR / "browse_backstack"
     return FeatureSpec(
         name="browse_backstack",
         c_sources=(bdir / "browse_backstack.c",),
         asm_sources=(bdir / "browse_backstack_hooks.S",),
+        defines=("BB_WITH_SEARCH",) if with_search else (),
         keep_symbols=(
             "bb_pop_pre_trampoline",
             "bb_pop_post_trampoline",
@@ -6085,21 +4851,34 @@ def build_browse_backstack_feature() -> FeatureSpec:
     )
 
 
-def build_up_next_feature(with_gapless: bool = False) -> FeatureSpec:
+def build_up_next_feature(with_gapless: bool = False, with_search: bool = False) -> FeatureSpec:
     """Return the modular FeatureSpec for 1.4.1 Live Playing Queue viewer & queue editor."""
     udir = PATCHES_DIR / "up_next"
+    defines: list[str] = []
+    if with_gapless:
+        defines.append("UP_NEXT_WITH_GAPLESS")
+    rel_vtable_edits: list[RelVtableEdit] = []
+    if not with_search:  # search owns the renderer ui_event slot and chains to up_next_ui_event
+        defines.append("UP_NEXT_OWN_UI_EVENT")
+        rel_vtable_edits.append(RelVtableEdit(0x0257D0, 0x0257AC, 0x000571A8, "up_next_ui_event"))
     return FeatureSpec(
         name="up_next",
         c_sources=(udir / "up_next.c",),
         asm_sources=(udir / "up_next_hooks.S",),
-        defines=("UP_NEXT_WITH_GAPLESS",) if with_gapless else (),
+        defines=tuple(defines),
         keep_symbols=(
             "up_next_get_prop_hook",
             "up_next_get_indexed_prop_hook",
             "up_next_ui_refresh_hook",
+            "up_next_tick_hook",
+            "up_next_do_sleep_hook",
             "up_next_get_prop",
             "up_next_get_indexed_prop",
             "up_next_on_track_changed",
+            "up_next_on_progress_tick",
+            "up_next_on_playback_active",
+            "up_next_on_sleep",
+            "up_next_ui_event",
             "up_next_dispatch",
             "g_up_next",
         ),
@@ -6107,257 +4886,115 @@ def build_up_next_feature(with_gapless: bool = False) -> FeatureSpec:
             BranchHook(0x070FA8, 0xE92D43F0, "up_next_get_prop_hook", "b"),
             BranchHook(0x06C350, 0xE92D41F0, "up_next_get_indexed_prop_hook", "b"),
             BranchHook(0x0D96CC, 0xE1A00004, "up_next_ui_refresh_hook", "b"),
+            BranchHook(0x0CAAE0, 0xE92D4038, "up_next_tick_hook", "b"),
+            BranchHook(0x0CA444, 0xE92D4010, "up_next_do_sleep_hook", "b"),
         ),
+        rel_vtable_edits=tuple(rel_vtable_edits),
         resource_mutator=mutate_up_next_resources,
     )
 
 
-def build_smart_scrobble_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 Path A scrub-proof smart scrobble."""
-    sdir = PATCHES_DIR / "smart_scrobble"
-    return FeatureSpec(
-        name="smart_scrobble",
-        c_sources=(sdir / "smart_scrobble.c",),
-        asm_sources=(sdir / "smart_scrobble_hooks.S",),
-        keep_symbols=(
-            "smart_scrobble_tick_hook",
-            "smart_scrobble_eof_entry_hook",
-            "smart_scrobble_eof_tail_hook",
-            "smart_scrobble_seek_hook",
-            "smart_scrobble_play_hook",
-            "smart_scrobble_on_tick",
-            "smart_scrobble_on_eof_pre",
-            "smart_scrobble_on_seek",
-            "smart_scrobble_on_play_start",
-            "g_smart_scrobble",
-        ),
-        branch_hooks=(
-            BranchHook(0x085154, 0x0B015663, "smart_scrobble_tick_hook", "bleq"),
-            BranchHook(0x0A2220, 0xE92D40F8, "smart_scrobble_eof_entry_hook", "b"),
-            BranchHook(0x0A22EC, 0xE3500000, "smart_scrobble_eof_tail_hook", "b"),
-            BranchHook(0x0A3FC8, 0xE1A00005, "smart_scrobble_seek_hook", "b"),
-            BranchHook(0x0A2FF0, 0xE590126C, "smart_scrobble_play_hook", "b"),
-        ),
-    )
-
-
-def build_iem_audio_feature(
+def build_search_feature(
+    with_gapless: bool = False,
+    with_play_next: bool = False,
+    with_browse_backstack: bool = False,
+    with_up_next: bool = False,
+    with_display_opts: bool = False,
     with_artist_chrono: bool = False,
     with_hw_tone: bool = False,
     with_jack_resume: bool = False,
     with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
-    with_volume_limit: bool = False,
-    with_bt_accessory: bool = False,
-    with_display_opts: bool = False,
 ) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 WM8711LG + PP5022 COP Audio Output engine."""
-    idir = PATCHES_DIR / "iem_audio"
+    """Return the modular FeatureSpec for Music -> Search (upstream v1.3.1)."""
+    sdir = PATCHES_DIR / "search"
     defines: list[str] = []
-    if with_volume_limit:
-        defines.append("IEM_WITH_VOLUME_LIMIT")
-    if with_bt_accessory:
-        defines.append("IEM_WITH_BT_ACC")
-    if with_hw_tone:
-        defines.append("IEM_WITH_HW_TONE")
-        defines.append("IEM_NEXT_HW_TONE_PREFS")
+    if with_gapless:
+        defines.append("SEARCH_WITH_GAPLESS")
+    if with_play_next:
+        defines.append("SEARCH_WITH_PLAY_NEXT")
+    if with_browse_backstack:
+        defines.append("SEARCH_WITH_BROWSE_BACKSTACK")
+    if with_up_next:
+        defines.append("SEARCH_NEXT_UI_UP_NEXT")
     for cname, enabled in (
+        ("DISPLAY_OPTS", with_display_opts),
         ("ARTIST_CHRONO", with_artist_chrono),
         ("HW_TONE", with_hw_tone),
         ("JACK_RESUME", with_jack_resume),
         ("HEADER_BATTERY", with_header_battery),
-        ("SKIP_GUARD", with_skip_guard),
-        ("MEDIA_ACTIONS", with_media_actions),
-        ("ALARM_LIGHT", with_alarm_light),
     ):
         if enabled:
-            defines.append(f"IEM_NEXT_{cname}")
+            defines.append(f"SEARCH_NEXT_SETTINGS_{cname}")
             break
     keep_syms = [
-        "iem_audio_wm8711_vol_hook",
-        "iem_audio_hp_init_hook",
-        "iem_audio_hp_change_hook",
-        "iem_audio_prefs_load_hook",
-        "iem_audio_prefs_reset_hook",
-        "iem_audio_settings_get_hook",
-        "iem_audio_settings_set_hook",
-        "iem_audio_wm8711_vol",
-        "iem_audio_process_pcm",
-        "iem_audio_on_hp_change",
-        "iem_audio_sync_prefs",
-        "iem_audio_reset_prefs",
-        "iem_audio_get",
-        "iem_audio_set",
-        "g_iem_desired_cfg",
-        "g_iem_hp_plugged",
-        "g_iem_prefs_raw",
-        "g_iem_last_vol",
-        "g_iem_str_buf",
+        "search_settings_get_hook",
+        "search_settings_set_hook",
+        "search_home_mask_hook",
+        "search_bmpview_paint_hook",
+        "search_dispatch",
+        "search_ui_event",
+        "search_vm_action",
+        "search_run_query",
+        "search_utf16_to_safe_utf8",
+        "search_paint",
+        "search_on_disk_mode",
+        "search_udiv",
+        "g_search",
     ]
     branch_hooks = [
-        BranchHook(0x14FD78, 0xE5850004, "iem_audio_hp_init_hook", "bl"),
-        BranchHook(0x14FDC0, 0xE5854004, "iem_audio_hp_change_hook", "bl"),
+        BranchHook(0x070A30, 0xE3A00000, "search_settings_get_hook", "b"),
+        BranchHook(0x0C5EA8, 0xE3A08000, "search_settings_set_hook", "b"),
+        BranchHook(0x08C678, 0xEB002D46, "search_dispatch", "bl"),
+        BranchHook(0x068840, 0xEA000043, "search_home_mask_hook", "b"),
     ]
-    if not with_bt_accessory:
-        branch_hooks.insert(0, BranchHook(0x146440, 0xE92D407C, "iem_audio_wm8711_vol_hook", "b"))
-    if not with_bt_accessory and not with_display_opts:
-        branch_hooks.extend([
-            BranchHook(0x0AF228, 0xE8BD8070, "iem_audio_prefs_load_hook", "b"),
-            BranchHook(0x088CCC, 0xE8BD8038, "iem_audio_prefs_reset_hook", "b"),
-            BranchHook(0x070A30, 0xE3A00000, "iem_audio_settings_get_hook", "b"),
-            BranchHook(0x0C5EA8, 0xE3A08000, "iem_audio_settings_set_hook", "b"),
-        ])
-    if with_hw_tone or with_bt_accessory:
-        keep_syms.append("k_iem_hdb_q15")
-    if not with_hw_tone:
-        keep_syms.insert(1, "iem_audio_pcm_hook")
-        pcm_idx = 0 if with_bt_accessory else 1
-        branch_hooks.insert(pcm_idx, BranchHook(0x151424, 0xEBFB3E19, "iem_audio_pcm_hook", "bl"))
+    if not with_browse_backstack:
+        keep_syms.append("search_unmount_hook")
+        branch_hooks.append(BranchHook(0x0CC988, 0xE92D40F8, "search_unmount_hook", "b"))
     return FeatureSpec(
-        name="iem_audio",
-        c_sources=(idir / "iem_audio.c",),
-        asm_sources=(idir / "iem_audio_hooks.S",),
+        name="search",
+        c_sources=(sdir / "search.c",),
+        asm_sources=(sdir / "search_hooks.S",),
         defines=tuple(defines),
         keep_symbols=tuple(keep_syms),
         branch_hooks=tuple(branch_hooks),
-        resource_mutator=mutate_iem_audio_resources,
-    )
-
-
-def build_bt_accessory_feature(
-    with_iem_audio: bool = False,
-    with_artist_chrono: bool = False,
-    with_hw_tone: bool = False,
-    with_jack_resume: bool = False,
-    with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
-    with_volume_limit: bool = False,
-    with_sleep_eot: bool = False,
-    with_display_opts: bool = False,
-) -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 30-pin Bluetooth adapter power & digital Line-Out volume."""
-    bdir = PATCHES_DIR / "bt_accessory"
-    defines: list[str] = []
-    if with_iem_audio:
-        defines.append("BT_ACC_WITH_IEM_AUDIO")
-    if with_hw_tone:
-        defines.append("BT_ACC_WITH_HW_TONE")
-    if with_volume_limit:
-        defines.append("BT_ACC_WITH_VOLUME_LIMIT")
-    if with_sleep_eot:
-        defines.append("BT_ACC_WITH_SLEEP_EOT")
-    for cname, enabled in (
-        ("IEM_AUDIO", with_iem_audio),
-        ("ARTIST_CHRONO", with_artist_chrono),
-        ("HW_TONE", with_hw_tone),
-        ("JACK_RESUME", with_jack_resume),
-        ("HEADER_BATTERY", with_header_battery),
-        ("SKIP_GUARD", with_skip_guard),
-        ("MEDIA_ACTIONS", with_media_actions),
-        ("ALARM_LIGHT", with_alarm_light),
-    ):
-        if enabled:
-            defines.append(f"BT_ACC_NEXT_{cname}")
-            break
-    keep_syms = [
-        "bt_acc_power_hook",
-        "bt_acc_do_sleep_hook",
-        "bt_acc_deep_sleep_hook",
-        "bt_acc_wake_hook",
-        "bt_acc_wm8711_vol_hook",
-        "bt_acc_prefs_load_hook",
-        "bt_acc_prefs_reset_hook",
-        "bt_acc_settings_get_hook",
-        "bt_acc_settings_set_hook",
-        "bt_acc_current_raw_vol",
-        "bt_acc_on_vol_change",
-        "bt_acc_refresh_lo",
-        "bt_acc_sync_prefs",
-        "bt_acc_reset_prefs",
-        "bt_acc_on_sleep",
-        "bt_acc_on_wake",
-        "bt_acc_get",
-        "bt_acc_set",
-        "bt_acc_process_pcm",
-        "g_bt_flags",
-        "g_bt_lo_cfg",
-    ]
-    branch_hooks = [
-        BranchHook(0x1054D8, 0xE92D4038, "bt_acc_power_hook", "b"),
-        BranchHook(0x0CA444, 0xE92D4010, "bt_acc_do_sleep_hook", "b"),
-        BranchHook(0x0CA2B4, 0xE92D4030, "bt_acc_deep_sleep_hook", "b"),
-        BranchHook(0x0CC330, 0xEBFF3685, "bt_acc_wake_hook", "bl"),
-        BranchHook(0x146440, 0xE92D407C, "bt_acc_wm8711_vol_hook", "b"),
-    ]
-    if not with_display_opts:
-        branch_hooks.extend([
-            BranchHook(0x0AF228, 0xE8BD8070, "bt_acc_prefs_load_hook", "b"),
-            BranchHook(0x088CCC, 0xE8BD8038, "bt_acc_prefs_reset_hook", "b"),
-            BranchHook(0x070A30, 0xE3A00000, "bt_acc_settings_get_hook", "b"),
-            BranchHook(0x0C5EA8, 0xE3A08000, "bt_acc_settings_set_hook", "b"),
-        ])
-    if not with_hw_tone and not with_iem_audio:
-        keep_syms.append("bt_acc_pcm_hook")
-        branch_hooks.append(BranchHook(0x151424, 0xEBFB3E19, "bt_acc_pcm_hook", "bl"))
-    if not with_iem_audio:
-        keep_syms.extend(["bt_acc_hp_init_hook", "bt_acc_hp_change_hook", "bt_acc_on_hp_change", "g_bt_hp_plugged"])
-        branch_hooks.extend([
-            BranchHook(0x14FD78, 0xE5850004, "bt_acc_hp_init_hook", "bl"),
-            BranchHook(0x14FDC0, 0xE5854004, "bt_acc_hp_change_hook", "bl"),
-        ])
-    return FeatureSpec(
-        name="bt_accessory",
-        c_sources=(bdir / "bt_accessory.c",),
-        asm_sources=(bdir / "bt_accessory_hooks.S",),
-        defines=tuple(defines),
-        keep_symbols=tuple(keep_syms),
-        branch_hooks=tuple(branch_hooks),
-        resource_mutator=mutate_bt_accessory_resources,
+        rel_vtable_edits=(
+            RelVtableEdit(0x0212C4, 0x021260, 0x00037354, "search_bmpview_paint_hook"),
+            RelVtableEdit(0x0257D0, 0x0257AC, 0x000571A8, "search_ui_event"),
+        ),
+        resource_mutator=mutate_search_resources,
     )
 
 
 def build_display_opts_feature(
     with_album_view: bool = False,
     with_menu_scroll: bool = False,
-    with_bt_accessory: bool = False,
-    with_iem_audio: bool = False,
     with_artist_chrono: bool = False,
     with_hw_tone: bool = False,
     with_jack_resume: bool = False,
     with_header_battery: bool = False,
-    with_skip_guard: bool = False,
-    with_media_actions: bool = False,
-    with_alarm_light: bool = False,
+    with_compilations: bool = False,
+    with_search: bool = False,
 ) -> FeatureSpec:
     """Return the internal FeatureSpec for Display Options (Now Playing 3/2-Line & 5-speed Text Speed)."""
     ddir = PATCHES_DIR / "display_opts"
     defines: list[str] = []
+    if with_compilations:
+        defines.append("DISPLAY_OPTS_WITH_COMPILATIONS")
     if with_album_view:
         defines.append("DISPLAY_OPTS_WITH_ALBUM_VIEW")
     if with_menu_scroll:
         defines.append("DISPLAY_OPTS_WITH_MENU_SCROLL")
     for cname, enabled in (
-        ("BT_ACC", with_bt_accessory),
-        ("IEM_AUDIO", with_iem_audio),
         ("HW_TONE", with_hw_tone),
     ):
         if enabled:
             defines.append(f"DISPLAY_OPTS_NEXT_PREFS_{cname}")
             break
     for cname, enabled in (
-        ("BT_ACC", with_bt_accessory),
-        ("IEM_AUDIO", with_iem_audio),
         ("ARTIST_CHRONO", with_artist_chrono),
         ("HW_TONE", with_hw_tone),
         ("JACK_RESUME", with_jack_resume),
         ("HEADER_BATTERY", with_header_battery),
-        ("SKIP_GUARD", with_skip_guard),
-        ("MEDIA_ACTIONS", with_media_actions),
-        ("ALARM_LIGHT", with_alarm_light),
     ):
         if enabled:
             defines.append(f"DISPLAY_OPTS_NEXT_{cname}")
@@ -6377,9 +5014,12 @@ def build_display_opts_feature(
     branch_hooks = [
         BranchHook(0x0AF228, 0xE8BD8070, "display_opts_prefs_load_hook", "b"),
         BranchHook(0x088CCC, 0xE8BD8038, "display_opts_prefs_reset_hook", "b"),
-        BranchHook(0x070A30, 0xE3A00000, "display_opts_settings_get_hook", "b"),
-        BranchHook(0x0C5EA8, 0xE3A08000, "display_opts_settings_set_hook", "b"),
     ]
+    if not with_search:  # search owns these two sites and chains to display_opts
+        branch_hooks.extend([
+            BranchHook(0x070A30, 0xE3A00000, "display_opts_settings_get_hook", "b"),
+            BranchHook(0x0C5EA8, 0xE3A08000, "display_opts_settings_set_hook", "b"),
+        ])
     if with_album_view:
         keep_syms.extend(["np_layout_init_hook", "np_layout_reload_hook", "np_layout_apply", "display_opts_on_view_ready"])
         branch_hooks.extend([
@@ -6403,55 +5043,29 @@ def build_display_opts_feature(
     )
 
 
-def build_i18n_feature() -> FeatureSpec:
-    """Return the modular FeatureSpec for 1.4.1 multi-language localization (Scenario A3)."""
-    return FeatureSpec(
-        name="i18n",
-        resource_mutator=mutate_i18n_resources,
-    )
-
-
 FEATURE_REGISTRY = {
     "album_view": build_album_view_feature,
     "gapless": build_gapless_feature,
     "menu_scroll": build_menu_scroll_feature,
     "artists_comp": build_artists_comp_feature,
+    "playlist_actions": build_playlist_actions_feature,
     "hold_menu": build_hold_menu_feature,
-    "volume_limit": build_volume_limit_feature,
     "perf_fixes": build_perf_fixes_feature,
     "np_actions": build_np_actions_feature,
-    "sleep_shortcut": build_sleep_shortcut_feature,
-    "otg_actions": build_otg_actions_feature,
     "letters_scroll": build_letters_scroll_feature,
-    "disc_headings": build_disc_headings_feature,
     "scroll_hotpaths": build_scroll_hotpaths_feature,
     "lcd_serialization": build_lcd_serialization_feature,
-    "timer_recovery": build_timer_recovery_feature,
-    "alarm_light": build_alarm_light_feature,
-    "alarm_pattern": build_alarm_pattern_feature,
-    "pomodoro": build_pomodoro_feature,
-    "clock_shortcuts": build_clock_shortcuts_feature,
-    "media_filter": build_media_filter_feature,
-    "media_actions": build_media_actions_feature,
-    "skip_guard": build_skip_guard_feature,
     "about_battery": build_about_battery_feature,
     "play_next": build_play_next_feature,
     "queue_actions": build_queue_actions_feature,
     "browse_actions": build_browse_actions_feature,
     "header_battery": build_header_battery_feature,
-    "sleep_eot": build_sleep_eot_feature,
-    "media_restart": build_media_restart_feature,
     "jack_resume": build_jack_resume_feature,
-    "np_spoken_meta": build_np_spoken_meta_feature,
     "hw_tone": build_hw_tone_feature,
     "artist_chrono": build_artist_chrono_feature,
     "browse_backstack": build_browse_backstack_feature,
     "up_next": build_up_next_feature,
-    "smart_scrobble": build_smart_scrobble_feature,
-    "iem_audio": build_iem_audio_feature,
-    "playlist_actions": build_playlist_actions_feature,
-    "bt_accessory": build_bt_accessory_feature,
-    "i18n": build_i18n_feature,
+    "search": build_search_feature,
 }
 
 
@@ -6613,22 +5227,15 @@ def compile_and_link_features(
 
     feat_names = {f.name for f in features}
     expected_bss = (
-        (21124 if "gapless" in feat_names else 0)
-        + (4 if "volume_limit" in feat_names else 0)
+        (21132 if "gapless" in feat_names else 0)
         + (4 if "lcd_serialization" in feat_names else 0)
-        + (4 if "alarm_pattern" in feat_names else 0)
-        + (720 if "pomodoro" in feat_names else 0)
         + (4 if "play_next" in feat_names else 0)
         + (8 if ("about_battery" in feat_names or "header_battery" in feat_names) else 0)
-        + (4 if "sleep_eot" in feat_names else 0)
         + (4 if "jack_resume" in feat_names else 0)
-        + (16 if "np_spoken_meta" in feat_names else 0)
         + (136 if "hw_tone" in feat_names else 0)
         + (2712 if "browse_backstack" in feat_names else 0)
-        + (20 if "up_next" in feat_names else 0)
-        + (24 if "smart_scrobble" in feat_names else 0)
-        + (28 if "iem_audio" in feat_names else 0)
-        + ((8 if "iem_audio" in feat_names else 12) if "bt_accessory" in feat_names else 0)
+        + (152 if "up_next" in feat_names else 0)
+        + (976 if "search" in feat_names else 0)
         + (4 if ("album_view" in feat_names or "menu_scroll" in feat_names) else 0)
     )
     if bss_size != expected_bss:
@@ -6755,6 +5362,9 @@ def compose_resources(
     for feat in features:
         if feat.name not in CANONICAL_RESOURCE_STAGE_ORDER and feat.resource_mutator is not None:
             feat.resource_mutator(composer)
+
+    if "comp_open" in composer.meta:
+        mutate_lite_menus(composer)
 
     if "album_view" in feat_by_name:
         _apply_hw34_atom_1867_fix(composer)
@@ -7508,70 +6118,13 @@ def main() -> int:
         if name == "gapless":
             return build_gapless_feature(
                 with_letters=("letters_scroll" in feature_set),
-                with_sleep_eot=("sleep_eot" in feature_set),
             )
         if name == "artists_comp":
-            return build_artists_comp_feature(with_media_filter=("media_filter" in feature_set))
-        if name == "media_filter":
-            return build_media_filter_feature(with_artists_comp=("artists_comp" in feature_set))
-        if name == "volume_limit":
-            return build_volume_limit_feature(
-                with_iem_audio=("iem_audio" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
-            )
+            return build_artists_comp_feature()
         if name == "np_actions":
             return build_np_actions_feature(
-                with_otg=("otg_actions" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_media_restart=("media_restart" in feature_set),
                 with_browse_backstack=("browse_backstack" in feature_set),
-            )
-        if name == "otg_actions":
-            return build_otg_actions_feature(
-                with_media_actions=("media_actions" in feature_set),
-            )
-        if name == "alarm_light":
-            return build_alarm_light_feature(
-                with_media_actions=("media_actions" in feature_set),
-                with_skip_guard=(
-                    has_display_opts
-                    or "skip_guard" in feature_set
-                    or "header_battery" in feature_set
-                    or "jack_resume" in feature_set
-                    or "hw_tone" in feature_set
-                    or "artist_chrono" in feature_set
-                    or "iem_audio" in feature_set
-                    or "bt_accessory" in feature_set
-                ),
-            )
-        if name == "media_actions":
-            return build_media_actions_feature(
-                with_otg=("otg_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
-                with_skip_guard=(
-                    has_display_opts
-                    or "skip_guard" in feature_set
-                    or "header_battery" in feature_set
-                    or "jack_resume" in feature_set
-                    or "hw_tone" in feature_set
-                    or "artist_chrono" in feature_set
-                    or "iem_audio" in feature_set
-                    or "bt_accessory" in feature_set
-                ),
-            )
-        if name == "skip_guard":
-            return build_skip_guard_feature(
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
-                with_header_battery=(
-                    has_display_opts
-                    or "header_battery" in feature_set
-                    or "jack_resume" in feature_set
-                    or "hw_tone" in feature_set
-                    or "artist_chrono" in feature_set
-                    or "iem_audio" in feature_set
-                    or "bt_accessory" in feature_set
-                ),
+                with_compilations=("artists_comp" in feature_set),
             )
         if name == "about_battery":
             return build_about_battery_feature(
@@ -7580,102 +6133,42 @@ def main() -> int:
         if name == "header_battery":
             return build_header_battery_feature(
                 with_about_battery=("about_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
                 with_jack_resume=("jack_resume" in feature_set),
                 with_hw_tone=("hw_tone" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
-                with_iem_audio=("iem_audio" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
                 with_display_opts=has_display_opts,
+                with_compilations=("artists_comp" in feature_set),
             )
         if name == "jack_resume":
             return build_jack_resume_feature(
                 with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
                 with_hw_tone=("hw_tone" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
-                with_iem_audio=("iem_audio" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
                 with_display_opts=has_display_opts,
             )
         if name == "hw_tone":
             return build_hw_tone_feature(
                 with_jack_resume=("jack_resume" in feature_set),
                 with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
-                with_iem_audio=("iem_audio" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
                 with_display_opts=has_display_opts,
             )
         if name == "artist_chrono":
             return build_artist_chrono_feature(
-                with_media_filter=("media_filter" in feature_set),
                 with_letters_scroll=("letters_scroll" in feature_set),
-                with_disc_headings=("disc_headings" in feature_set),
                 with_hw_tone=("hw_tone" in feature_set),
                 with_jack_resume=("jack_resume" in feature_set),
                 with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
-                with_iem_audio=("iem_audio" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
-                with_display_opts=has_display_opts,
-            )
-        if name == "iem_audio":
-            return build_iem_audio_feature(
-                with_artist_chrono=("artist_chrono" in feature_set),
-                with_hw_tone=("hw_tone" in feature_set),
-                with_jack_resume=("jack_resume" in feature_set),
-                with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
-                with_volume_limit=("volume_limit" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
-                with_display_opts=has_display_opts,
-            )
-        if name == "bt_accessory":
-            return build_bt_accessory_feature(
-                with_iem_audio=("iem_audio" in feature_set),
-                with_artist_chrono=("artist_chrono" in feature_set),
-                with_hw_tone=("hw_tone" in feature_set),
-                with_jack_resume=("jack_resume" in feature_set),
-                with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
-                with_volume_limit=("volume_limit" in feature_set),
-                with_sleep_eot=("sleep_eot" in feature_set),
                 with_display_opts=has_display_opts,
             )
         if name == "letters_scroll":
             return build_letters_scroll_feature(
-                with_discs=("disc_headings" in feature_set),
                 with_hotpaths=("scroll_hotpaths" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
-            )
-        if name == "disc_headings":
-            return build_disc_headings_feature(
-                with_i18n=("i18n" in feature_set),
-                with_artist_chrono=("artist_chrono" in feature_set),
-            )
-        if name == "pomodoro":
-            return build_pomodoro_feature(
-                with_alarm_pattern=("alarm_pattern" in feature_set),
-                with_i18n=("i18n" in feature_set),
             )
         if name == "play_next":
             return build_play_next_feature(
                 with_gapless=("gapless" in feature_set),
-                with_media_filter=("media_filter" in feature_set),
                 with_queue_actions=("queue_actions" in feature_set),
                 with_browse_actions=("browse_actions" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
@@ -7684,11 +6177,21 @@ def main() -> int:
                 with_playlist_actions=("playlist_actions" in feature_set),
             )
         if name == "up_next":
-            return build_up_next_feature(with_gapless=("gapless" in feature_set))
-        if name == "sleep_eot":
-            return build_sleep_eot_feature(
+            return build_up_next_feature(
                 with_gapless=("gapless" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
+                with_search=("search" in feature_set),
+            )
+        if name == "browse_backstack":
+            return build_browse_backstack_feature(with_search=("search" in feature_set))
+        if name == "search":
+            if not has_display_opts:
+                raise ValueError("search needs album_view or menu_scroll (it chains to display_opts)")
+            return build_search_feature(
+                with_gapless=("gapless" in feature_set),
+                with_play_next=("play_next" in feature_set),
+                with_browse_backstack=("browse_backstack" in feature_set),
+                with_up_next=("up_next" in feature_set),
+                with_display_opts=has_display_opts,
             )
         return FEATURE_REGISTRY[name]()
 
@@ -7698,15 +6201,12 @@ def main() -> int:
             build_display_opts_feature(
                 with_album_view=("album_view" in feature_set),
                 with_menu_scroll=("menu_scroll" in feature_set),
-                with_bt_accessory=("bt_accessory" in feature_set),
-                with_iem_audio=("iem_audio" in feature_set),
                 with_artist_chrono=("artist_chrono" in feature_set),
                 with_hw_tone=("hw_tone" in feature_set),
                 with_jack_resume=("jack_resume" in feature_set),
                 with_header_battery=("header_battery" in feature_set),
-                with_skip_guard=("skip_guard" in feature_set),
-                with_media_actions=("media_actions" in feature_set),
-                with_alarm_light=("alarm_light" in feature_set),
+                with_compilations=("artists_comp" in feature_set),
+                with_search=("search" in feature_set),
             )
         )
 
@@ -7726,10 +6226,8 @@ def main() -> int:
 
     composer = compose_resources(stock_osos, features, target=target)
     for feat in features:
-        if feat.name == "pomodoro":
-            pomo_open_atom = int(composer.meta["pomo_open_atom"])
-            feat.defines = feat.defines + (f"POMO_OPEN_ATOM={pomo_open_atom}",)
-    features = resolve_features_for_target(features, target)
+        if feat.name == "search":  # search.c draws / takes wheel events by script atom number
+            feat.defines = feat.defines + (f"SRCH_OPEN_ATOM={composer.meta['srch_atoms'][0]}",)
 
     BUILD_DIR.mkdir(parents=True, exist_ok=True)
     elf_out.parent.mkdir(parents=True, exist_ok=True)
@@ -7861,24 +6359,6 @@ def main() -> int:
             )
             if verify_rc != 0:
                 return verify_rc
-        elif target.name == "mini1g":
-            import verify_mini1g_m3
-
-            verify_rc = verify_mini1g_m3.run_verification(
-                fw_path=output_path if parsed is not None else None,
-                osos_path=osos_out,
-                elf_path=elf_out,
-                manifest_path=manifest_out,
-                report_path=report_out,
-                require_full_40=False,
-            )
-            if verify_rc != 0:
-                return verify_rc
-        else:
-            print(
-                f"NOTE: Skipping Mini 2G verify_build_141 on --target {target.name}; "
-                "no standalone verifier is registered."
-            )
 
     return 0
 

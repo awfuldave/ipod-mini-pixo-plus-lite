@@ -252,7 +252,28 @@ uint32_t gapless_trim_slot_count(uint32_t count, const uint8_t *queue, const uin
 }
 
 extern volatile uint32_t gapless_handoff_state[];
-enum { HANDOFF_RING = 5, HANDOFF_PHASE = 8 };
+enum { HANDOFF_RING = 5, HANDOFF_PHASE = 8, HANDOFF_LAST_REQUEST = 10 };
+
+static int samples_plausible(const uint8_t *engine, uint32_t cookie, uint64_t samples) {
+  if (samples > 0x003FFFFFFFFFFFFFULL)
+    return 0;
+  uint32_t rate = rd32(engine, 0x2e40);
+  if (rate < 8000u || rate > 96000u)
+    return 1;
+  uint32_t req_addr = gapless_handoff_state[HANDOFF_LAST_REQUEST];
+  if (!sdram(req_addr) || rd32((const void *)(uintptr_t)req_addr, 0x2cc) != cookie)
+    return 1;
+  uint32_t dur_ms = rd32((const void *)(uintptr_t)req_addr, 0x294);
+  uint32_t stop_ms = rd32((const void *)(uintptr_t)req_addr, 0x290);
+  uint32_t eff_ms = (stop_ms && (!dur_ms || stop_ms < dur_ms)) ? stop_ms : dur_ms;
+  if (eff_ms < 1000u)
+    return 1;
+  uint64_t actual = samples * 1000ULL;
+  uint64_t expected = (uint64_t)eff_ms * (uint64_t)rate;
+  uint64_t tol = (expected >> 5) + 2000ULL * (uint64_t)rate;
+  uint64_t diff = actual >= expected ? actual - expected : expected - actual;
+  return diff <= tol;
+}
 
 uint32_t gapless_trim_queued(void) {
   uint32_t ring = gapless_handoff_state[HANDOFF_RING];
@@ -301,7 +322,7 @@ void gapless_restore_monitor_period(void) {
 }
 
 /* Called from gapless_monitor_request (.Lmonitor_publish) on Queue 5 (CPU 0x55)
- * after sleep_eot, Repeat One ([audio+0x233]), rank+1 < count, and NEXT_ITEM pass.
+ * after sleep_eot, Repeat One ([audio+0x233]), queue successor, and NEXT_ITEM checks pass.
  */
 void gapless_maybe_prewake(const uint8_t *audio, const uint8_t *req, uint32_t cookie) {
   if (((*(volatile const uint32_t *)FW_PROC_ID) & 0xffu) != 0x55u)
@@ -312,8 +333,8 @@ void gapless_maybe_prewake(const uint8_t *audio, const uint8_t *req, uint32_t co
   }
   uint32_t end_ms = rd32(audio, 0x29a0);
   if (!end_ms) {
-    uint32_t dur_ms = rd32(req, 0x2a4), stop_ms = rd32(req, 0x2ac);
-    end_ms = (stop_ms && stop_ms < dur_ms) ? stop_ms : dur_ms;
+    uint32_t dur_ms = rd32(req, 0x294), stop_ms = rd32(req, 0x290);
+    end_ms = (stop_ms && (!dur_ms || stop_ms < dur_ms)) ? stop_ms : dur_ms;
   }
   uint32_t elapsed_ms = 0;
   if (!end_ms || ((tply_elapsed_fn)FW_TPLY_ELAPSED_MS)(req + 0x14, &elapsed_ms) != 0) {
@@ -453,12 +474,29 @@ void gapless_trim_start(const uint8_t *engine, uint32_t decoder) {
   }
   if (codec == 0) {
     gapless_start_mp3_clip(selected);
-    if (!selected->cursor.enabled || start_ms)
+    if (start_ms)
+      return;
+    if (selected->timing.delay > 0xFFFFu || selected->timing.padding > 0xFFFFu) {
+      uint32_t extra = gapless_mp3_extra_frames(cookie);
+      producer.front = (extra <= UINT32_MAX - 529u) ? (529u + extra) : 529u;
+      producer.end = UINT32_MAX;
+      producer.uncertain = 1;
+      producer.enabled = producer.armed = 1;
+      return;
+    }
+    if (!selected->cursor.enabled)
       return;
     producer.front = selected->cursor.skip_remaining;
-    producer.end = selected->cursor.keep_high ? UINT32_MAX
-                 : producer.front > UINT32_MAX - selected->cursor.keep_low ? UINT32_MAX
-                 : producer.front + selected->cursor.keep_low;
+    uint64_t samples = ((uint64_t)selected->cursor.keep_high << 32) |
+                       selected->cursor.keep_low;
+    if (!samples_plausible(engine, cookie, samples)) {
+      producer.end = UINT32_MAX;
+      producer.uncertain = 1;
+    } else {
+      producer.end = selected->cursor.keep_high ? UINT32_MAX
+                   : producer.front > UINT32_MAX - selected->cursor.keep_low ? UINT32_MAX
+                   : producer.front + selected->cursor.keep_low;
+    }
     producer.enabled = producer.armed = 1;
     DIAG_SET(DG_T_DELAY, selected->timing.delay);
     DIAG_SET(DG_T_SAMPLES, selected->timing.samples_low);
@@ -467,10 +505,16 @@ void gapless_trim_start(const uint8_t *engine, uint32_t decoder) {
   if (codec != 10)
     return;
   uint32_t delay = selected->timing.delay, end = UINT32_MAX;
-  if (!delay) {
+  if (delay > 0xFFFFu || selected->timing.padding > 0xFFFFu) {
+    delay = APPLE_AAC_DELAY;
+    producer.uncertain = 1;
+  } else if (!delay) {
     delay = APPLE_AAC_DELAY;
   } else if (!selected->timing.samples_high && selected->timing.samples_low) {
-    end = delay - 1024 + selected->timing.samples_low;
+    if (samples_plausible(engine, cookie, selected->timing.samples_low))
+      end = delay - 1024 + selected->timing.samples_low;
+    else
+      producer.uncertain = 1;
   }
   if (delay < 1024 || delay > 16 * AAC_FRAMES || (end != UINT32_MAX && end < delay - 1024))
     return;
@@ -653,6 +697,11 @@ void gapless_trim_publish(const uint8_t *engine, uint32_t decoder) {
       hold = MIN_OUT;
     if (!why) {
       int64_t at = producer.position;
+      if (producer.end != UINT32_MAX && !tail_mode &&
+          at > (int64_t)producer.end + 4 * MAX_BLOCK) {
+        producer.end = UINT32_MAX;
+        producer.uncertain = 1;
+      }
       lo = clamp((int64_t)producer.front - at, frames);
       hi = producer.end == UINT32_MAX || tail_mode ? frames
          : clamp((int64_t)producer.end - at, frames);

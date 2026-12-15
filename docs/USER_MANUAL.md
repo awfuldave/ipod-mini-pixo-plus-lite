@@ -1,25 +1,17 @@
-# iPod mini (1st & 2nd Generation) — Pixo OS 1.4.1 Plus User Manual
+# Pixo OS 1.4.1 Plus Lite — User Manual
 
-> **Español:** [Leer el Manual de Usuario en español →](MANUAL_DE_USUARIO.md)
-
-Welcome to **Pixo OS 1.4.1 Plus**, an enhanced build of Apple's final `1.4.1` firmware for both the **iPod mini 2nd Generation** (Hardware-Tested) and **iPod mini 1st Generation** (`[Experimental / Community Hardware Testing]`). It keeps the look, feel and rock-solid reliability of the original software and adds the controls a serious music, podcast and audiobook listener has always wanted: gapless playback, a real equalizer, a live queue, honest play counts, in-ear-monitor-friendly volume control and much more.
-
-This guide follows the style of Apple's classic *User's Guide*: every feature opens with how the iPod mini behaves without it, then what changes, then exactly which buttons to press.
-
----
+For the **iPod mini 2nd Generation**. This is the [original Pixo OS 1.4.1 Plus manual](https://github.com/Rosselman/ipod-mini-pixo-plus/blob/main/docs/USER_MANUAL.md), cut down to the features in this lite fork and extended with the ones it adds.
 
 ## Table of Contents
 
 - [Chapter 1: Welcome and Updated Controls](#chapter-1-welcome-and-updated-controls)
-  - [1.1 What Is Pixo OS 1.4.1 Plus?](#11-what-is-pixo-os-141-plus)
+  - [1.1 What Is This?](#11-what-is-this)
   - [1.2 Click Wheel and Long-Press Gestures](#12-click-wheel-and-long-press-gestures)
   - [1.3 Automatic Horizontal Text Scrolling](#13-automatic-horizontal-text-scrolling)
-  - [1.4 Language Support](#14-language-support)
 - [Chapter 2: Now Playing and Music Playback](#chapter-2-now-playing-and-music-playback)
   - [2.1 Three-Line Now Playing Screen](#21-three-line-now-playing-screen)
   - [2.2 True Gapless Playback](#22-true-gapless-playback)
   - [2.3 Music Now Playing Action Menu](#23-music-now-playing-action-menu)
-  - [2.4 Smart Scrobble (Play Counts)](#24-smart-scrobble-play-counts)
 - [Chapter 3: Queueing and Live Session Control](#chapter-3-queueing-and-live-session-control)
   - [3.1 Queueing Individual Songs: Play Next and Play Last](#31-queueing-individual-songs-play-next-and-play-last)
   - [3.2 Queueing Full Albums: Play Album Next and Play Album Last](#32-queueing-full-albums-play-album-next-and-play-album-last)
@@ -29,75 +21,34 @@ This guide follows the style of Apple's classic *User's Guide*: every feature op
 - [Chapter 4: Browsing and Organizing Your Library](#chapter-4-browsing-and-organizing-your-library)
   - [4.1 Accelerated A–Z Quick-Scroll](#41-accelerated-az-quick-scroll)
   - [4.2 Chronological or Alphabetical Artist Discographies](#42-chronological-or-alphabetical-artist-discographies)
-  - [4.3 Clean Artists Menu (Compilation Filtering)](#43-clean-artists-menu-compilation-filtering)
-  - [4.4 Multi-Disc Album Separators](#44-multi-disc-album-separators)
+  - [4.3 Choosing What the Main Menu and Music Menu Show](#43-choosing-what-the-main-menu-and-music-menu-show)
+  - [4.4 Clean Artists Menu (Compilation Filtering)](#44-clean-artists-menu-compilation-filtering)
   - [4.5 Contextual Browse Album and Browse Artist with a MENU Back-Stack](#45-contextual-browse-album-and-browse-artist-with-a-menu-back-stack)
+  - [4.6 Library Search (Music → Search)](#46-library-search-music--search)
 - [Chapter 5: Sound, Equalizer and Earphone Output](#chapter-5-sound-equalizer-and-earphone-output)
   - [5.1 Shelving Equalizer and Zero-Clipping Protection](#51-shelving-equalizer-and-zero-clipping-protection)
-  - [5.2 Audio Output for Sensitive In-Ear Monitors, Mono Mix and Balance](#52-audio-output-for-sensitive-in-ear-monitors-mono-mix-and-balance)
-  - [5.3 Hardware Volume Limit](#53-hardware-volume-limit)
-  - [5.4 Headphone Jack Mode](#54-headphone-jack-mode)
-  - [5.5 30-Pin Bluetooth Adapter Support \[Experimental\]](#55-30-pin-bluetooth-adapter-support-experimental)
-- [Chapter 6: Podcasts and Audiobooks](#chapter-6-podcasts-and-audiobooks)
-  - [6.1 Dedicated Spoken-Word Library Separation](#61-dedicated-spoken-word-library-separation)
-  - [6.2 Live Chapters and Episode Release Dates on Now Playing](#62-live-chapters-and-episode-release-dates-on-now-playing)
-  - [6.3 Spoken-Word Action Menus](#63-spoken-word-action-menus)
-  - [6.4 One-Tap Start Over](#64-one-tap-start-over)
-  - [6.5 Skip Guard](#65-skip-guard)
-- [Chapter 7: Clock, Sleep Timer, Alarms and Pomodoro](#chapter-7-clock-sleep-timer-alarms-and-pomodoro)
-  - [7.1 Main Menu Clock Shortcuts](#71-main-menu-clock-shortcuts)
-  - [7.2 End of Track Sleep Timer and Quick Access](#72-end-of-track-sleep-timer-and-quick-access)
-  - [7.3 Pomodoro Focus Timer](#73-pomodoro-focus-timer)
-  - [7.4 Alarm Enhancements and Deep-Sleep Wake Reliability](#74-alarm-enhancements-and-deep-sleep-wake-reliability)
-- [Chapter 8: Battery, Reset Behavior and System Reliability](#chapter-8-battery-reset-behavior-and-system-reliability)
-  - [8.1 Precision Battery Percentage (Header and About)](#81-precision-battery-percentage-header-and-about)
-  - [8.2 Reset All Settings Behavior](#82-reset-all-settings-behavior)
-  - [8.3 Under-the-Hood Display and Input Reliability](#83-under-the-hood-display-and-input-reliability)
-- [Chapter 9: Quick-Reference Appendix](#chapter-9-quick-reference-appendix)
-  - [9.1 Complete Button and Hold-Gesture Cheat Sheet](#91-complete-button-and-hold-gesture-cheat-sheet)
-  - [9.2 Complete Settings Menu Map (25 Rows in Exact On-Screen Order)](#92-complete-settings-menu-map-25-rows-in-exact-on-screen-order)
-  - [9.3 Complete 40-Module Index (For Custom Firmware Builders)](#93-complete-40-module-index-for-custom-firmware-builders)
-
----
+  - [5.2 Headphone Jack Mode (optional, not in the default build)](#52-headphone-jack-mode-optional-not-in-the-default-build)
+- [Chapter 6: Battery, Reset Behavior and System Reliability](#chapter-6-battery-reset-behavior-and-system-reliability)
+  - [6.1 Precision Battery Percentage (Header and About)](#61-precision-battery-percentage-header-and-about)
+  - [6.2 Reset All Settings Behavior](#62-reset-all-settings-behavior)
+  - [6.3 Under-the-Hood Display and Input Reliability](#63-under-the-hood-display-and-input-reliability)
+- [Chapter 7: Quick-Reference Appendix](#chapter-7-quick-reference-appendix)
+  - [7.1 Complete Button and Hold-Gesture Cheat Sheet](#71-complete-button-and-hold-gesture-cheat-sheet)
+  - [7.2 Complete Settings Menu Map (23 Rows in Exact On-Screen Order)](#72-complete-settings-menu-map-23-rows-in-exact-on-screen-order)
 
 ## Chapter 1: Welcome and Updated Controls
 
-### 1.1 What Is Pixo OS 1.4.1 Plus?
+### 1.1 What Is This?
 
-Apple's last firmware for the iPod mini is a polished but minimal player: no live queue, no gapless playback, a software equalizer that clips, and a play count that goes up whether you listened to a song or merely skipped to its last second. **Pixo OS 1.4.1 Plus** keeps Apple's `1.4.1` firmware as its foundation and improves everyday listening across all `40` enhancements and `5` UI languages (`English`, `Español`, `Deutsch`, `Français`, `Italiano`) without changing the way the iPod looks or feels.
+Apple's last firmware for the iPod mini has no live queue, no gapless playback and no search. [Pixo OS 1.4.1 Plus](https://github.com/Rosselman/ipod-mini-pixo-plus) adds those and much more; this lite fork keeps a smaller set and adds a Compilations menu and editable menus. It looks and feels like Apple's original.
 
-**Supported Generations (`A1051`)**
-
-Both generations share model **`A1051`** on the rear shell:
-
-- **iPod mini 2nd Generation (`2005`, `PP5022`, `7.1.4.1`) — Hardware-Tested:** `4GB` or `6GB` engraved on the back, color-matched Click Wheel icons. (Note: on Mini 2G, `v1.2.0` is functionally identical to `v1.1.0` aside from renaming `Settings → Menu Scroll` to `Settings → Text Speed`, so existing `v1.1.0` users only need to re-flash if they want the updated label.)
-- **iPod mini 1st Generation (`2004`, `PP5020`, Apple `3.1.4.1` & HP `6.1.4.1`) — `[Experimental / Community Hardware Testing]`:** 4 GB only with no capacity engraved on the back, gray Click Wheel icons. All `40` features and `5` languages are compiled and verified offline via static/emulation/container suites; community physical hardware testing is welcome.
-
-**Design philosophy**
-
-- **Familiar first.** Menus, fonts, icons and the Click Wheel behave as you remember. New features appear as extra rows, extra action sheets and extra settings, never as a different interface.
-- **Nothing forced on you.** Every optional behavior has a setting, and the factory defaults match Apple's behavior wherever a change could surprise you (for example, `Jack Mode` ships as `Pause` and `Skip Back` / `Skip Forward` ship as `Off`).
-- **Built for a real 16-bit / 44.1 kHz library.** The audio improvements are designed around the Wolfson `WM8731L` / `WM8711LG` DAC and headphone stage and the dual-core 80 MHz PortalPlayer `PP5022` (2G) / `PP5020` (1G) inside your iPod mini.
-- **Made for Mac, Windows and auto-detected safely.** Pixo OS 1.4.1 Plus works identically on Mac-formatted (`HFS+`) and Windows-formatted (`FAT32`) iPod mini players (including Apple & HP 1G models and CompactFlash / SD / iFlash storage). The browser patcher, desktop patcher, and guided flasher automatically detect 1st Gen vs 2nd Gen and refuse mismatched patches.
-
-**How to install it.** See the [install guide in the README](../README.md#how-to-install) (patch Apple's `iPod_7.1.4.1.ipsw`, `iPod_3.1.4.1.ipsw`, or HP's `iPod_6.1.4.1.ipsw` in your browser, or use the auto-detecting patcher/flasher apps).
-
-**How to confirm it is installed.** Go to `Settings → About`. The version line reads **`1.4.1 Plus`**. On the same screen the `Battery` row shows your live battery percentage whenever the header percentage is not already showing it (see [8.1](#81-precision-battery-percentage-header-and-about)).
-
-#### Credits and Lineage
-
-Pixo OS 1.4.1 Plus stands on the shoulders of other people's work. Credit where it is due:
-
-- **iPod Enhanced** ([github.com/sd-zhang/ipod-enhanced](https://github.com/sd-zhang/ipod-enhanced)) by **sd-zhang**, MIT License. The original creator of the **18 foundational feature patches** written for the iPod 4th Generation monochrome (OS 3.1.1), including gapless playback, marquee scrolling, the Hold-MENU shortcut, Now Playing and On-The-Go action menus, quick-scroll, multi-disc headings, Pomodoro and clock shortcuts, alarm, LCD, timer and wheel fixes, and the Volume Limit screen. This project ported them to the iPod mini (`OS 1.4.1`, both `PP5022` 2G and `PP5020` 1G) architecture, its 138 × 110 screen geometry, and its Wolfson DAC.
-- **miniwithAlbumV2-2G** community layout mod. The inspiration for the three-line Now Playing Title / Artist / Album screen geometry (`album_view`), re-implemented cleanly as a structured resource module.
-- **Original Pixo OS 1.4.1 Plus additions.** The 21 new modules created specifically for this fork (`media_filter`, `media_actions`, `skip_guard`, `about_battery`, `play_next`, `queue_actions`, `browse_actions`, `header_battery`, `sleep_eot`, `media_restart`, `jack_resume`, `np_spoken_meta`, `hw_tone`, `artist_chrono`, `browse_backstack`, `up_next`, `smart_scrobble`, `iem_audio`, `playlist_actions`, `bt_accessory` `[Experimental]`, `i18n`), the 1% battery curve interpolator and dynamic About de-duplication, the post-Sound-Check Wolfson hardware volume ceiling, and the universal dual-generation firmware builder.
-
-> [!NOTE]
-> This manual covers both the iPod mini 2nd Generation and 1st Generation (`[Experimental]`). Menu names and values are quoted exactly as they appear on the iPod's screen in English.
+- **How to install it:** see the [README](../README.md#install).
+- **How to confirm it is installed:** the version line in `Settings → About` reads **`1.4.1 Plus`**.
+- **Language:** the new menu text is in English only. Apple's own menus still follow `Settings → Language`.
 
 ### 1.2 Click Wheel and Long-Press Gestures
 
-You already know the basic controls. This table recaps them and adds the two gestures Pixo OS 1.4.1 Plus introduces.
+You already know the basic controls. This table recaps them and adds the two gestures this firmware introduces.
 
 | Control | Press | Press and hold |
 | --- | --- | --- |
@@ -107,30 +58,32 @@ You already know the basic controls. This table recaps them and adds the two ges
 | **Play/Pause** | Play or pause | Put the iPod to sleep |
 | **\|<<  /  >>\|** | Previous song / next song; first press after 3 seconds restarts the song | Rewind / fast-forward |
 
-**Hold-Select: contextual action sheets.** Without this firmware, holding Select on a song immediately flashes an On-The-Go add. With Pixo OS 1.4.1 Plus, holding Select opens an action sheet that depends on where you are:
+**Hold-Select: contextual action sheets.** Without this firmware, holding Select on a song immediately flashes an On-The-Go add. With this firmware, holding Select opens an action sheet that depends on where you are:
 
 | Where you hold Select | Action sheet title | What you get |
 | --- | --- | --- |
-| Music Now Playing | `Now Playing` | Queue, browse, shuffle, repeat, sleep timer, On-The-Go ([2.3](#23-music-now-playing-action-menu)) |
-| Podcast or Audiobook Now Playing | `Now Playing` | Start over, queue, browse, speed and skip controls ([6.3](#63-spoken-word-action-menus)) |
+| Music Now Playing | `Now Playing` | Queue, browse, shuffle, repeat, On-The-Go ([2.3](#23-music-now-playing-action-menu)) |
 | A song row in any list | `Options` | `Play Next`, `Play Last`, browse, On-The-Go ([3.1](#31-queueing-individual-songs-play-next-and-play-last)) |
 | An album row | `Options` | `Play Album Next`, `Play Album Last`, browse, On-The-Go ([3.2](#32-queueing-full-albums-play-album-next-and-play-album-last)) |
 | A playlist row (`Music → Playlists`) | `Options` | `Play Next`, `Play Last`, `Add to On-The-Go` (2-row `Play Next` / `Play Last` on a populated `On-The-Go` playlist) ([3.5](#35-queueing-playlists-playlists-hold-select-menu)) |
-| A row inside `Playing Queue` | `Queue Options` | `Move to Play Next`, `Remove from Queue`, `Clear Upcoming` ([3.3](#33-the-live-playing-queue-screen)) |
+| An artist row (`Music → Artists`) | `Options` | `Play Artist Next`, `Play Artist Last`, `Add to On-The-Go` ([3.5](#35-queueing-playlists-playlists-hold-select-menu)) |
+| A row inside `Queue` | `Queue Options` | `Move to Play Next`, `Remove from Queue`, `Clear Upcoming`, `Save to On-The-Go` ([3.3](#33-the-live-playing-queue-screen)) |
 
 > [!TIP]
 > After a long press, simply let go of Select. The button release is swallowed by the iPod, so you will never accidentally click the first row of the sheet.
 
 **Hold-MENU: instant Main Menu & backlight toggle.** Hold MENU on any deeper screen and the iPod jumps directly to the Main Menu (and clears any active `Browse` detour) without the slow slide-back animation. Hold MENU **while already on the Main Menu** to toggle the LCD backlight `On` or `Off`.
 
+**Setting:** `Settings → Hold Menu` — `On` (factory default) gives the behaviour above; `Off` restores Apple's: Hold MENU toggles the backlight on every screen and never jumps to the Main Menu. `Reset All Settings` returns it to `On`.
+
 ### 1.3 Automatic Horizontal Text Scrolling
 
 Without this feature, a long title in a highlighted row is cut off at the screen edge. Pixo OS 1.4.1 Plus scrolls the highlighted row sideways automatically (a marquee), so you can read the full name without opening the song.
 
-- Works on the highlighted row of the library lists (songs, artists, albums, genres, composers and similar lists) and inside the action sheets and the `Playing Queue`.
+- Works on the highlighted row of the library lists (songs, artists, albums, genres, composers and similar lists) and inside the action sheets and the `Queue`.
 - The text pauses briefly at the start, scrolls to the end, pauses, and repeats. Moving the highlight to another row stops it immediately.
 - Rows that already fit on the screen never scroll.
-- The Now Playing screen keeps Apple's own scrolling rhythm regardless of `Text Speed`.
+- The Now Playing screen follows `Text Speed` too, with a longer pause before each line starts moving (`Normal` / `Slow` 5 s, `Fast` 3 s, `Faster` 1.8 s). `Slow` is exactly Apple's own Now Playing scroll; `Off` shows static `...` truncation.
 
 **Setting:** `Settings → Text Speed` — press Select to cycle among five horizontal marquee speeds in menus:
 
@@ -142,37 +95,20 @@ Without this feature, a long title in a highlighted row is cut off at the screen
 | `Faster` | Fastest marquee scrolling |
 | `Off` | Stock static `...` truncation (no menu scrolling) |
 
-### 1.4 Language Support
-
-Pixo OS 1.4.1 Plus adds a lot of new on-screen text. It is fully localized in five languages (`94` localized UI keys / `376` translated strings across the four non-English bundles):
-
-- **English**
-- **Español** (choose it in `Settings → Language`)
-- **Deutsch**
-- **Français**
-- **Italiano**
-
-For the remaining 14 stock iPod language bundles, every new menu row, value and message **falls back to English automatically**, so no custom menu ever appears blank. Apple's own menus continue to appear in the language you select.
-
----
-
 ## Chapter 2: Now Playing and Music Playback
 
 ### 2.1 Three-Line Now Playing Screen
 
 The Now Playing screen normally makes you choose how much information to see. Pixo OS 1.4.1 Plus shows **Title**, **Artist** and **Album** at the same time on three lines, with spacing refined so the progress bar, the scrub diamond, the star rating and the volume bar still fit cleanly on the 138 × 110 pixel monochrome screen.
 
-- Long lines scroll like any other highlighted text.
-- Podcasts and Audiobooks use the same three lines for richer information ([6.2](#62-live-chapters-and-episode-release-dates-on-now-playing)).
+- Long lines scroll: the title, artist and album lines each scroll on their own when they do not fit (stock scrolls the title only), all following `Settings → Text Speed`.
 
 **Setting:** `Settings → Now Playing` — press Select to switch live between:
 
 | Value | Behavior |
 | --- | --- |
-| `3 Lines` (factory default) | Shows **Title**, **Artist**, and **Album** (or Podcast release date / Audiobook chapter) |
+| `3 Lines` (factory default) | Shows **Title**, **Artist**, and **Album** |
 | `2 Lines` | Restores Apple's classic **Title** and **Artist** layout immediately, even mid-track |
-
-Header `Ch. X of Y` badges remain visible in both layouts.
 
 ### 2.2 True Gapless Playback
 
@@ -186,7 +122,7 @@ Without this feature, a few hundredths of a second of silence separate consecuti
 
 - There is nothing to switch on. Gapless playback is automatic wherever one track follows another in the playing order, including shuffled order.
 - MP3 files must carry the standard LAME gapless header (most modern encoders write it) so the iPod can trim the encoder delay.
-- The zero-silence handoff applies when consecutive tracks share the same sample rate, which is always true inside an album. If you shuffle across files with mixed sample rates (for example `44.1 kHz` and `48 kHz`), the Wolfson DAC has to re-clock between them, so that one transition may not be perfectly seamless. Gapless handoff works with `Repeat` set to `One`, `Play Next` and the `Playing Queue`. The `End of Track` sleep timer stops cleanly at the exact track boundary, without spilling into the pre-buffered next track ([7.2](#72-end-of-track-sleep-timer-and-quick-access)).
+- The zero-silence handoff applies when consecutive tracks share the same sample rate, which is always true inside an album. If you shuffle across files with mixed sample rates (for example `44.1 kHz` and `48 kHz`), the Wolfson DAC has to re-clock between them, so that one transition may not be perfectly seamless. Gapless handoff works with `Play Next`, the `Queue` and `Repeat` set to `All` (the last song runs into the first, unless `Shuffle` is on). `Repeat` set to `One` uses Apple's normal restart.
 - On players with CompactFlash, SD (iFlash) or Microdrive storage that sleeps between reads, the iPod wakes the storage about `3.5` seconds before a track ends so the next song starts without a gap.
 
 ### 2.3 Music Now Playing Action Menu
@@ -195,49 +131,14 @@ Hold Select on the Music Now Playing screen to open the `Now Playing` action she
 
 | Row | What it does |
 | --- | --- |
-| `Playing Queue` | Opens the live queue ([3.3](#33-the-live-playing-queue-screen)) |
+| `Queue` | Opens the live queue ([3.3](#33-the-live-playing-queue-screen)) |
 | `Browse Album` | Shows the songs of the current song's album ([4.5](#45-contextual-browse-album-and-browse-artist-with-a-menu-back-stack)) |
 | `Browse Artist` | Shows the current artist's albums |
 | `Shuffle` | Press Select to cycle `Off`, `Songs`, `Albums` |
 | `Repeat` | Press Select to cycle `Off`, `One`, `All` |
-| `Sleep Timer` | Opens the sleep timer ([7.2](#72-end-of-track-sleep-timer-and-quick-access)) |
-| `Add to On-The-Go` | Appends the current song to On-The-Go (the playlist holds up to 1,000 songs). When you are playing **from the On-The-Go playlist itself**, this row becomes `Remove from On-The-Go` and removes the playing song from that playlist instead ([3.4](#34-enhanced-on-the-go-playlist-tools-and-session-safety)) |
+| `Add to On-The-Go` | Appends the playing song to On-The-Go (the playlist holds up to 1,000 songs) and closes the sheet. The row is hidden while you are playing the On-The-Go playlist itself, and when `Settings → On-The-Go` is `Off` |
 
 - `Shuffle` and `Repeat` change their value on the sheet itself, so you can see the result immediately.
-- If On-The-Go is temporarily unavailable, the sheet flashes `On-The-Go Unavailable` and nothing changes.
-
-### 2.4 Smart Scrobble (Play Counts)
-
-Without this feature, the iPod adds a play to a song's play count only when the song reaches its very end. Skip to the last second and it counts; listen to 95% and press Next and it does not. **Smart Scrobble** replaces that with a rule based on how much you actually listened, and it counts the play at the moment you cross the line.
-
-**Counting rules**
-
-| Track | When a play is counted | Notes |
-| --- | --- | --- |
-| Music **longer than 30 seconds** | As soon as you have genuinely listened to **50% of the song or 4 minutes, whichever comes first** | Counted once, immediately. Reaching the end afterwards does **not** count a second time. |
-| Music from **5 to 30 seconds** (interludes, skits, short songs) | At the natural end of the track (or the seamless gapless handoff), **only if you heard at least half of it** | Skipping early never counts. |
-| Music **under 5 seconds** (micro-clips) | At the natural end, exactly like Apple's original behavior | Too short to measure. |
-| **Podcasts and Audiobooks** (including `.m4b` and `.aa` files) | Unchanged Apple behavior | Bookmarks and unplayed bullets work exactly as before. |
-
-**Real-world examples**
-
-- **A 3:40 pop song (220 seconds).** Half of the song is 1:50, which is shorter than 4 minutes, so the play counts after 1 minute 50 seconds of real listening.
-- **A 14:00 progressive rock epic.** Half would be 7 minutes, but the cap is 4 minutes, so the play counts after 4:00 of listening, not at the end.
-- **A 20-second gapless interlude.** You must hear at least 10 seconds. Let it finish and it counts at the seamless handoff into the next track; skip it at 0:06 and it does not. A track of exactly 30 seconds follows the same short-track rule (15 seconds needed).
-- **A 2-second sound effect.** Counted at its natural end, like Apple's firmware.
-
-**Scrubbing, rewinding and replays**
-
-- **Only real listening counts.** The count is driven by elapsed playing time. Dragging the Click Wheel to scrub, fast-forwarding, or jumping ahead adds nothing, so you cannot earn a play by hopping to the end. The last second or so at the very end of a track is forgiven.
-- **Mid-song rewind never double-counts.** If a play has already been counted and you rewind 20 seconds, the song will not count again when it ends.
-- **"Run It Back" replays.** If you press `|<<` to restart a song at 0:00 (or scrub all the way back to the first two seconds) after listening past that point, a fresh listening pass begins. Listening to the song through the threshold again earns another play. Pressing `|<<` twice quickly to move to the previous song adds nothing.
-- **Repeat set to One.** Each completed loop is its own pass and earns its own play.
-- **Pause, sleep and headphone unplug.** Pausing, unplugging headphones, deep sleep and waking keep your progress; you can pause at 1:30 and resume tomorrow and still be counted correctly.
-- **End of Track sleep timer.** Finishing a song under the `End of Track` timer counts normally and never double-counts a song that was already counted.
-
-**Desktop sync.** Counts are written to the iPod's standard `Play Counts` file, so they sync back to your computer exactly as Apple's did. Desktop tools that read that file (for example **iOpenPod**) can import the counts, and from there they can feed smart playlists and services such as **ListenBrainz** and **Last.fm**. On the iPod itself, smart playlists that depend on play count show the updated counts the next time you open them, without interrupting the active `Playing Queue`.
-
----
 
 ## Chapter 3: Queueing and Live Session Control
 
@@ -276,9 +177,13 @@ Hold Select on an **album row** to open its `Options` sheet.
 
 ### 3.3 The Live Playing Queue Screen
 
-Without this screen, you cannot see what is coming. The `Playing Queue` shows the real playing sequence, including the order created by `Shuffle`.
+Without this screen, you cannot see what is coming. The `Queue` shows the real playing sequence, including the order created by `Shuffle`.
 
-**Open it:** `Now Playing → Hold Select → Playing Queue`.
+**Open it:** `Now Playing → Hold Select → Queue`, or from a menu:
+
+- `Music → Queue` (first row of the Music menu, shown by default; switch it off in `Settings → Music Menu`).
+- `Queue` at the top of the Main Menu (`Off` by default; switch it on in `Settings → Main Menu`).
+- The menu rows only appear while there is a queue, i.e. a song is loaded (playing or paused); with nothing queued they are hidden, like Apple's `Now Playing` row. Opened from a menu, MENU returns to that menu.
 
 - The list **opens centered on the current song**, marked by a **speaker icon**. The currently loaded song is always marked this way; whether it is playing or paused is shown, as on other menus, by the play/pause indicator in the top-left corner of the status bar.
 - The order shown matches what will actually play, with `Shuffle` `Off`, `Songs` or `Albums`.
@@ -287,13 +192,16 @@ Without this screen, you cannot see what is coming. The `Playing Queue` shows th
 - **Click the row that is already playing** to return to Now Playing without restarting the song.
 - Long titles scroll automatically.
 
+A line under the title shows how many songs and how much time are left, updating as the music plays.
+
 **Queue Options** (hold Select on a row; the sheet is titled `Queue Options`):
 
 | Row | Appears on | Result |
 | --- | --- | --- |
 | `Move to Play Next` | Any row except the current song | Moves that song to directly after the current song |
 | `Remove from Queue` | Any row except the current song | Removes that song from the queue |
-| `Clear Upcoming` | Any row; the only option when you hold on the current song | Removes every song after the current one |
+| `Clear Upcoming` | Any row | Removes every song after the current one |
+| `Save to On-The-Go` | Any row; hidden while `Settings → On-The-Go` is `Off` | Adds the current song and everything after it to On-The-Go (up to its 1,000-song limit; if they do not all fit, nothing is added) |
 
 - **Self-removal protection.** The song that is playing can never be moved or removed. If playback reaches a song while its sheet is open, the iPod shows `Unavailable` instead of disturbing playback.
 - If the current song is the last one in the queue, holding Select on it does nothing.
@@ -304,9 +212,11 @@ Without this screen, you cannot see what is coming. The `Playing Queue` shows th
 
 The On-The-Go playlist is your scratch pad for tonight's listening. Pixo OS 1.4.1 Plus makes the controls context-aware and protects your saved playlists.
 
-- **Context-aware row.** On the Now Playing sheet the choice depends on what you are playing *from*, not on whether the song is already stored in On-The-Go. If your session is not the On-The-Go playlist, the sheet shows `Add to On-The-Go`, which appends the current song (the playlist holds up to 1,000 songs). If you are playing from the On-The-Go playlist itself, it shows `Remove from On-The-Go`, which removes the playing song from the playlist. Song rows follow the same idea: `Remove from On-The-Go` appears only on rows inside the On-The-Go playlist, and album rows only ever offer `Add to On-The-Go`.
+- **Context-aware row.** The Now Playing sheet offers `Add to On-The-Go`, which appends the current song (the playlist holds up to 1,000 songs). The row is hidden while you are playing the On-The-Go playlist itself. On song rows, `Remove from On-The-Go` appears only inside the On-The-Go playlist, and album rows only ever offer `Add to On-The-Go`.
 - **Safe editing.** If you started playback from either your On-The-Go playlist or any playlist synced from your computer, your first queue edit (`Play Next`, `Play Last`, `Move to Play Next`, `Remove from Queue`, `Clear Upcoming`) automatically detaches a live copy of the session, so your saved playlists are never altered.
 - When On-The-Go cannot be changed (for example, it already holds 1,000 songs), the iPod shows `On-The-Go Unavailable`.
+
+**Setting:** `Settings → On-The-Go` — `On` (factory default) or `Off`. `Off` removes On-The-Go from the interface: the `Add to On-The-Go` row disappears from every `Options` sheet (songs, albums, artists and playlists), the `On-The-Go` entry is no longer listed in `Music → Playlists`, and Apple's hold-Select shortcut in the remaining lists (for example `Genres` and `Composers`) no longer adds anything. Songs already in On-The-Go are kept and come back when you switch the setting `On` again. `Reset All Settings` returns it to `On`.
 
 ### 3.5 Queueing Playlists (Playlists Hold-Select Menu)
 
@@ -319,6 +229,8 @@ Without this feature, holding Select on a playlist in `Music → Playlists` imme
 | Any standard or Smart Playlist (non-empty) | `Play Next`, `Play Last`, `Add to On-The-Go` | Splices all tracks of the playlist into the queue (or appends them to On-The-Go) |
 | Active `On-The-Go` playlist (when populated) | `Play Next`, `Play Last` | Queues your current On-The-Go tracks right after the current song or at the end of the queue |
 | Empty playlist (or empty `On-The-Go`) | *(ignored)* | Safely does nothing so empty lists never interrupt playback or show spurious errors |
+
+**Artists.** Holding Select on an artist in `Music → Artists` (any row except `All`) opens the same kind of sheet: `Play Artist Next`, `Play Artist Last` and `Add to On-The-Go`. All of the artist's songs are queued album by album, each album in disc and track order.
 
 - **Live Smart Playlists.** Smart Playlists are evaluated live when you queue them, so track filters such as play counts or ratings reflect your current iPod state.
 - **Non-disruptive & session-safe.** Queueing a playlist never interrupts the playing track and automatically detaches a live session copy before modifying the queue, keeping your saved playlists untouched.
@@ -352,20 +264,28 @@ Apple lists an artist's albums alphabetically. Pixo OS 1.4.1 Plus lets you choos
 - In both `Year+` and `Year-`, the artist's `All` entry plays albums in your chosen chronological order while keeping forward disc and track order (`Disc 1..N`, `Track 1..M`) inside each album.
 - On a `Year+` or `Year-` sorted list the A–Z jump overlay stays out of the way, since letters would be meaningless.
 
-### 4.3 Clean Artists Menu (Compilation Filtering)
+### 4.3 Choosing What the Main Menu and Music Menu Show
 
-A single "Various Artists" compilation can add hundreds of one-song artists to `Music → Artists`. Pixo OS 1.4.1 Plus hides artists that appear only on compilation tracks from the `Artists` list.
+Both top-level menus can be edited on the iPod, the way later iPods allow.
+
+- **`Settings → Main Menu`** is Apple's list with three additions, `Compilations`, `Queue` and `Search`, in this build's Main Menu order: `Queue`, `Music`, `Playlists`, `Artists`, `Albums`, `Songs`, `Compilations`, `Genres`, `Composers`, `Podcasts`, `Audiobooks`, `Search`, `Extras`, `Clock`, `Contacts`, `Calendar`, `Notes`, `Games`, `Backlight`, `Sleep`, `Shuffle Songs`, `Now Playing`, `Settings`. The order is fixed in the build (`MAIN_MENU_ORDER` in `scripts/build_enhanced_141.py`). The additions are `Off` by default; `Reset Main Menu` and `Reset All Settings` turn them `Off` again.
+- **`Settings → Music Menu`** is new. It lists every row of the `Music` menu in order — `Queue`, `Playlists`, `Artists`, `Albums`, `Songs`, `Compilations`, `Genres`, `Composers`, `Podcasts`, `Audiobooks`, `Search` (the same order as the Main Menu) — each `On` or `Off`. Everything is `On` by default and after `Reset All Settings`.
+- `Queue` only appears (in either menu) while a song is loaded.
+- `Compilations` only appears (in either menu) while `Settings → Compilations` is `On`.
+- Changes apply the next time the menu is shown.
+
+### 4.4 Clean Artists Menu (Compilation Filtering)
+
+A single "Various Artists" compilation can add hundreds of one-song artists to `Music → Artists`. With `Settings → Compilations` set to `On` (the default), artists that appear only on compilation tracks are hidden from the `Artists` list and a `Compilations` entry appears in the `Music` menu, right after `Songs`.
+
+- `Music → Compilations` lists every album that contains compilation tracks. Albums are listed alphabetically. Inside an album only its compilation tracks are listed, in disc and track-number order regardless of each track's artist. `All` at the top lists every compilation song album by album, each album in track order.
+- `Settings → Compilations` → `Off` restores the stock behaviour: the `Compilations` entry disappears and every artist is listed again. One setting controls both.
+- The `Music` row can also be hidden on its own in `Settings → Music Menu` ([4.3](#43-choosing-what-the-main-menu-and-music-menu-show)).
+- `Reset All Settings` returns it to `On`.
+- **On the Main Menu:** `Settings → Main Menu → Compilations` (after `Songs`, `Off` by default) adds the same `Compilations` list to the Main Menu, like any other Main Menu item. It only appears while `Settings → Compilations` is `On`; `Reset Main Menu` and `Reset All Settings` turn it back `Off`.
 
 - Compilation albums and all of their songs remain in `Music → Albums`, `Music → Songs`, `Music → Genres` and your playlists.
 - An artist who also has non-compilation songs still appears normally.
-
-### 4.4 Multi-Disc Album Separators
-
-Inside a multi-disc album, the song list now shows inline headings such as `Disc 1` and `Disc 2`.
-
-- Headings are display-only. The wheel skips over them and you cannot select them.
-- Track numbering stays accurate, and Now Playing shows `Disc 1 of 2` style numbering where the disc information is available.
-- Single-disc albums look exactly as before.
 
 ### 4.5 Contextual Browse Album and Browse Artist with a MENU Back-Stack
 
@@ -381,13 +301,47 @@ The destination screen is headed `Album Songs` (for an album) or `Artist Albums`
 - Starting playback from inside a detour works normally; MENU walks back through Now Playing and then restores your original list.
 - **Hold-MENU resets the detour.** Jumping straight to the Main Menu with Hold-MENU also clears an active `Browse` detour, so a later MENU press never tries to return to it.
 
+### 4.6 Library Search (Music → Search)
+
+Without this feature, finding a specific artist, album or song in a large library means scrolling through alphabetical lists or using the A–Z quick-scroll overlay. Pixo OS 1.4.1 Plus adds a clean incremental search screen inspired by later iPod models—using the library index already in memory so searching causes zero extra disk spin-ups.
+
+**Navigation:** `Music → Search` (last row of the `Music` menu; switch it off in `Settings → Music Menu`), or put `Search` on the Main Menu in `Settings → Main Menu` (`Off` by default).
+
+- **Everything in one search:** Searches across **Artists** (badged **`[A]`**), **Albums** (badged **`[L]`**), and **Songs** (badged **`[S]`**), returning up to 64 matches for queries up to 24 characters.
+- **Smart matching:** Case- and accent-insensitive (`é` matches `e`, `ñ` matches `n`, `ß` matches `ss`), ranking matches at the start of any word ahead of mid-word matches.
+- **Live top-3 preview while typing:** As you enter each character, the upper half of the screen shows the first three matches immediately alongside the `Matches` (or `No Matches`) status line.
+
+**Typing Mode (Character Bar)**
+
+| Control | Action |
+| --- | --- |
+| **Click Wheel** | Scroll along the character ribbon (`a–z`, `0–9`, `clr`, `Done`) |
+| **Select** | Add the highlighted character; clear the entire query on `clr`; open the full Results list on `Done` (when at least one match exists) |
+| **Hold Select** | Jump directly from anywhere on the ribbon to the full Results list (when matches exist) |
+| **>>\|** (short press) | Insert a space |
+| **\|<<** (short press) | Backspace (delete the last character) |
+| **MENU** | Leave `Search` |
+| **Play/Pause** | Play or pause current audio (hold to sleep) |
+
+**Results List Mode**
+
+The full Results list shows five matches at a time with a scrollbar, disclosure chevrons on artists and albums, and automatic horizontal marquee scrolling on the highlighted match (following `Settings → Text Speed`).
+
+| Control | Action |
+| --- | --- |
+| **Click Wheel** | Scroll through all matches |
+| **Select** | Open an Artist (`[A]`) to view their albums, open an Album (`[L]`) to view its songs, or play a Song (`[S]`) immediately (queueing the matching songs) |
+| **Hold Select** | On a Song (`[S]`) or Album (`[L]`), open the `Options` sheet (`Play Next`, `Play Last`, `Browse Album` / `Browse Artist`, `Add to On-The-Go` or album equivalents); on an Artist (`[A]`), open that artist's albums |
+| **\|<<  /  >>\|** | Previous / next track playback control without leaving the results list |
+| **MENU** | Return to the character bar with your query preserved to refine it (press `MENU` again to leave `Search`) |
+
 ---
 
 ## Chapter 5: Sound, Equalizer and Earphone Output
 
 ### 5.1 Shelving Equalizer and Zero-Clipping Protection
 
-Apple's `Settings → EQ` offers 22 software presets that boost the signal and can clip on loud music, and it also follows the EQ tag stored with each song in iTunes. Pixo OS 1.4.1 Plus **permanently bypasses Apple's 22-preset software EQ and the per-track EQ tags** and replaces `Settings → EQ` with high-precision shelving filters that run on the dedicated `PP5022` (2G) / `PP5020` (1G) audio coprocessor.
+Apple's `Settings → EQ` offers 22 software presets that boost the signal and can clip on loud music, and it also follows the EQ tag stored with each song in iTunes. Pixo OS 1.4.1 Plus **permanently bypasses Apple's 22-preset software EQ and the per-track EQ tags** and replaces `Settings → EQ` with high-precision shelving filters that run on the dedicated `PP5022` audio coprocessor.
 
 **Navigation:** `Settings → EQ`
 
@@ -408,59 +362,15 @@ Apple's `Settings → EQ` offers 22 software presets that boost the signal and c
 > [!TIP]
 > A gentle `Bass` of `+3.0 dB` in `Adaptive` mode is a good starting point for small earphones.
 
-### 5.2 Audio Output for Sensitive In-Ear Monitors, Mono Mix and Balance
+### 5.2 Headphone Jack Mode (optional, not in the default build)
 
-Apple's volume curve spends the bottom of the wheel on levels that are already loud for sensitive in-ear monitors (IEMs), and it has no balance or mono control. `Settings → Audio Output` fixes all three.
+Left out of the default build. Add it when flashing:
 
-**Navigation:** `Settings → Audio Output`. The row on the Settings list shows a live summary: `Off`, `IEM`, `Mono`, a balance such as `L0.5`, or `On` when more than one is active.
+```sh
+.venv/bin/python scripts/pixo_flasher.py --partition /dev/diskNs2 --add jack_resume
+```
 
-| Row | Values | Factory default |
-| --- | --- | --- |
-| `IEM Curve` | `On` / `Off` | `Off` |
-| `Mono Mix` | `On` / `Off` | `Off` |
-| `Balance` | `Center`, then `L 0.5 dB` … `L 3.0 dB`, then `R 0.5 dB` … `R 3.0 dB` | `Center` |
-| `Reset Default` | One tap sets all three back to default and refreshes every row on screen immediately | — |
-
-**IEM Curve.** The Wolfson headphone amplifier can attenuate its output much further than Apple ever allowed: Apple's curve stops at `-59 dB`. With `IEM Curve` `On`, the iPod unlocks the unused bottom `14 dB` of true analog attenuation (down to `-73 dB`) and combines it with smooth `0.5 dB` digital steps that continue down to `-79.0 dB` across the lower half of the Click Wheel.
-
-- Quiet listening becomes finer and smoother: the whisper-quiet floor (`-79.0 dB` to `-73.0 dB`) steps in `0.5 dB` increments and then transitions smoothly (`0.5–1.0 dB` resolution) into Apple's upper curve, instead of the sudden jumps of the stock curve.
-- Analog amplifier hiss drops on sensitive `16–32 Ω` in-ear monitors.
-- The top half of the wheel keeps Apple's loudness range, so maximum volume is unchanged.
-- `Volume Limit` ([5.3](#53-hardware-volume-limit)) is always respected.
-- The Wolfson DAC's 30-pin Line Out uses dedicated stereo line outputs that are separate from the headphone amplifier, so analog headphone gain (the analog range of `IEM Curve`, `Volume Limit` and whole-decibel `Balance` steps) never affects the 30-pin Dock Line Out.
-- Whenever 3.5 mm headphones are **unplugged**, the audio coprocessor also bypasses any `0.5 dB` or ultra-low-volume digital attenuation, so the Dock Line Out receives pure `0 dB` stereo unity.
-
-**Mono Mix.** Sums Left and Right into one signal, `(L + R) / 2`, with no possibility of clipping. Use it for single-earpiece listening or hard-panned vintage stereo mixes.
-
-- Whenever 3.5 mm headphones are **unplugged**, the audio coprocessor automatically bypasses `Mono Mix`, so the 30-pin Dock Line Out receives normal stereo.
-
-**Balance.** A fine left/right trim of up to `3.0 dB` in `0.5 dB` steps. Press Select on `Balance` to step through the 13 positions in a loop (`Center`, `L 0.5 dB` … `L 3.0 dB`, `R 0.5 dB` … `R 3.0 dB`, back to `Center`).
-
-- `L 1.0 dB` means the sound image moves left by quieting the right channel by `1.0 dB`; the louder channel is never boosted, so balance can never cause clipping.
-- It combines independent left and right analog headphone gain with `0.5 dB` sub-steps. The analog part (whole-decibel steps) never affects the 30-pin Dock Line Out, and the `0.5 dB` digital sub-steps are bypassed while 3.5 mm headphones are unplugged.
-- Use `Reset Default` to return to `Center` in one press instead of stepping around the loop.
-
-> [!NOTE]
-> If 3.5 mm headphones are left **plugged in at the same time** as a 30-pin Line Out cable, `Mono Mix` and any active `0.5 dB` sub-step (or lowest-notch digital trim) stay active on the shared digital audio stream until the headphones are unplugged. When 3.5 mm headphones are unplugged, `BT Adapter → Wheel Vol` can optionally attenuate Line Out digitally ([5.5](#55-30-pin-bluetooth-adapter-support-experimental)); otherwise Line Out stays bit-exact `0 dB` unity.
-
-### 5.3 Hardware Volume Limit
-
-Apple's volume limit (where available) is a fixed regional cap. `Settings → Volume Limit` gives you a personal, persistent ceiling that protects your ears and your IEMs.
-
-**Navigation:** `Settings → Volume Limit`. A volume slider with speaker icons opens. Turn the Click Wheel to set the ceiling, then press **Select** to save. If the iPod cannot store the setting it shows `Couldn't Set Limit`.
-
-- The limit caps **both** the on-screen volume slider and the actual Wolfson headphone amplifier stage.
-- It is applied **after** `Sound Check` and per-track iTunes volume adjustments, so a loud track, a positive Sound Check boost or a `+100%` iTunes adjustment can never push you above your ceiling.
-- Setting the slider all the way down keeps playback strictly muted (`0%`).
-- It works together with `IEM Curve` and the `Bass` / `Treble` equalizer.
-- **It survives `Reset All Settings`.** The limit is intentionally kept when you reset everything else, so a reset can never silently remove the protection ([8.2](#82-reset-all-settings-behavior)).
-- On iPods subject to the European volume regulation, the right end of the slider is that regional ceiling.
-
-### 5.4 Headphone Jack Mode
-
-Apple's iPod pauses the instant headphones are unplugged and never resumes by itself (and on the **iPod mini 1st Gen**, Apple's stock `1.4.1` software explicitly skipped unplug auto-pause altogether even though the headphone-jack sense hardware is present). `Settings → Jack Mode` unlocks full `Pause` / `Resume` / `Off` behavior on **both** 1st Gen and 2nd Gen minis.
-
-**Navigation:** `Settings → Jack Mode` — press Select to cycle.
+An iPod flashed this way needs `--add jack_resume` on every later flash, or the row disappears again (the saved choice is kept). `Settings → Jack Mode` then appears after `Sound Check`; press Select to cycle.
 
 | Value | Behavior |
 | --- | --- |
@@ -468,209 +378,12 @@ Apple's iPod pauses the instant headphones are unplugged and never resumes by it
 | `Resume` | Unplugging pauses; plugging back in resumes **only if the unplug caused the pause** |
 | `Off` | Unplugging is ignored: music keeps playing. Meant for a worn 3.5 mm jack or a dock |
 
-- **`Resume` never overrides a manual pause.** If you paused the song yourself before unplugging, plugging in again leaves it paused.
-- The one-shot resume is cleared once headphones are back, so it never fires at a surprising moment.
-- `Pause` and `Off` never auto-resume.
-- **Responsive debounce & self-healing state:** Unplugging triggers a responsive `60 ms` pause debounce while plugging back in waits `280 ms` to settle cleanly against worn jack contacts. If you are actively scrubbing with the diamond scrubber when headphones are unplugged, the scrub position is committed before pausing, and background `GPIO A7` reconciliation keeps jack state in sync after missed edges or sleep/wake transitions.
-- **iPod mini 1st Gen unlock:** Because Mini 1G shares the same active-high `GPIO A7` headphone-sense hardware, `Jack Mode` (`Pause`, `Resume`, `Off`) brings headphone auto-pause and auto-resume to 1st Gen hardware as well (`[Experimental]`).
+- `Resume` never overrides a manual pause: if you paused the song yourself before unplugging, plugging in again leaves it paused.
+- Unplugging is debounced for `60 ms` and plugging in for `280 ms`, so a worn contact does not flap.
 
-### 5.5 30-Pin Bluetooth Adapter Support [Experimental]
+## Chapter 6: Battery, Reset Behavior and System Reliability
 
-> [!WARNING]
-> **`[Experimental]` Notice:** This feature has **not yet been tested on physical Bluetooth dongle hardware** — community feedback and bug reports via GitHub Issues are welcome.
-
-Apple's firmware powers 30-pin dock Pin 18 only when a recognized Apple accessory completes a probe handshake, and it never lets the Click Wheel adjust 30-pin Line-Out volume. `Settings → BT Adapter` adds both controls on both Mini 1G and Mini 2G (`PCF50606` `D2REGC1` Pin 18 `3.3 V`) for battery-less 30-pin Bluetooth transmitters.
-
-**Navigation:** `Settings → BT Adapter`. The row on the Settings list shows a live summary: `Off`, `3.3V` (Pin 18 only), `Vol` (Wheel Vol only), or `On` (both enabled).
-
-| Row | Values | Factory default | What it does |
-| --- | --- | --- | --- |
-| `Pin 18 (3.3V)` | `On` / `Off` | `Off` | Supplies regulated `3.3 V` power on 30-pin dock Pin 18 for unauthenticated dongles |
-| `Wheel Vol` | `On` / `Off` | `Off` | Enables Click Wheel digital Line-Out volume when 3.5 mm headphones are unplugged |
-
-- **Supported hardware target (`Pin 18 (3.3V)`).** Designed for **unauthenticated, battery-less** Pin-18-powered 30-pin Bluetooth A2DP transmitters (such as **WyMod AeroStream V1/V2** and generic unauthenticated dongles). It is **not** intended for Apple MFi handshake-locked adapters (such as Kokkia transmitters), which require an Apple authentication chip handshake.
-- **`0 µA` deep-sleep shutdown.** Whenever `Pin 18 (3.3V)` is `On`, entering deep sleep—both from manual/timed `Sleep` and from the 2-minute idle/paused auto-sleep—cuts Pin 18 power to **`0 µA`** so a docked dongle never drains your battery overnight, and re-energizes Pin 18 automatically on wake.
-- **Bit-exact Line Out & safe digital volume (`Wheel Vol`).** `Wheel Vol` applies **strictly when 3.5 mm headphones are unplugged**. When `Wheel Vol` is `Off` (or when 3.5 mm headphones are plugged in), Line Out stays pure `0 dB` bit-exact unity. When enabled, it never boosts above `0 dBFS`, integrates Sound Check, and respects `Volume Limit` ([5.3](#53-hardware-volume-limit)) and `IEM Curve` ([5.2](#52-audio-output-for-sensitive-in-ear-monitors-mono-mix-and-balance))—including clean `0%` zero-mute even with `EQ` active.
-- **Simple Remote buttons.** Apple Accessory Protocol Lingo `0x02` Simple Remote commands (`Play/Pause`, `Next`, `Previous`) continue to work over the 30-pin dock serial interface.
-
----
-
-## Chapter 6: Podcasts and Audiobooks
-
-### 6.1 Dedicated Spoken-Word Library Separation
-
-Without this feature, podcast episodes and audiobook files mix into `Songs`, `Artists`, `Albums` and `Genres`, and Shuffle Songs may suddenly play a book chapter. Pixo OS 1.4.1 Plus keeps spoken word where it belongs.
-
-- Podcasts and Audiobooks (`.m4b`, `.aa` and MP3 files tagged as audiobooks or podcasts) stay out of `Music → Songs`, `Music → Artists`, `Music → Albums`, `Music → Genres` and `Shuffle Songs`.
-- Find them under `Music → Podcasts` and `Music → Audiobooks`.
-- Your iTunes-style tagging decides what counts as spoken word; nothing is moved on disk.
-
-### 6.2 Live Chapters and Episode Release Dates on Now Playing
-
-For spoken word, the three-line Now Playing screen shows the information that matters:
-
-| Content | Counter in the header | Line 1 | Line 2 | Line 3 |
-| --- | --- | --- | --- | --- |
-| **Podcast** | `1 of N` episode position, or `Ch. 3 of 12` when the episode has chapters | The **episode title** | The **podcast name** (show title), falling back to the Artist or host only if the Album or show tag is blank | The episode's **release date** in your language's date style, for example `Mar 14, 2024` in English (month, day, year), falling back to the host or Artist, or to the 4-digit year, if no date is stored (it never repeats the podcast name) |
-| **Audiobook** | `Ch. 3 of 12`, `Part 2 of 9` for multi-file books, or `1 of N` | The **audiobook or part title** | The **author**, falling back to the book or album title only when the Artist tag is empty | The live **chapter title**, updating automatically as chapters change; otherwise `Chapter 3 of 12`, the book or album title (when it differs from Line 1), `Disc 1 of 2`, or the 4-digit year |
-
-- Books with 100 or more chapters or parts use the compact forms `Ch. 105/120` and `Pt. 105/120`.
-- If you switch `Settings → Now Playing` to `2 Lines`, Line 3 is hidden while the header `Ch. X of Y` / `Part X of Y` counter remains visible in both layouts.
-- Music Now Playing is unchanged.
-
-### 6.3 Spoken-Word Action Menus
-
-Hold Select on a Podcast or Audiobook Now Playing screen. The sheet replaces the music rows with spoken-word tools.
-
-**Podcast**
-
-| Row | What it does |
-| --- | --- |
-| `Playing Queue` | Opens the live queue |
-| `Start Over` | Restarts the episode ([6.4](#64-one-tap-start-over)) |
-| `Browse Podcast` | Shows the show's episodes |
-| `Repeat One` | Toggles repeating the current episode |
-| `Skip Back` | Sets the skip-back interval (`Off`, `10s`, `15s`, `30s`, `60s`) |
-| `Skip Forward` | Sets the skip-forward interval (same values) |
-| `Sleep Timer` | Opens the sleep timer |
-
-**Audiobook**
-
-| Row | What it does |
-| --- | --- |
-| `Playing Queue` | Opens the live queue |
-| `Start Over` | Restarts the book part |
-| `Browse Audiobooks` | Shows your audiobooks |
-| `Audiobooks` | Playback speed: `Slower`, `Normal`, `Faster` |
-| `Repeat One` | Toggles repeating the current part |
-| `Skip Back` | Sets the skip-back interval |
-| `Skip Forward` | Sets the skip-forward interval |
-| `Sleep Timer` | Opens the sleep timer |
-
-### 6.4 One-Tap Start Over
-
-Apple's firmware remembers your place in a podcast or audiobook, which is great until you want to hear it from the top.
-
-**Hold Select → `Start Over`**: the saved bookmark is reset to `0:00` and the episode restarts immediately.
-
-- Works whether the episode is playing, paused, or already finished.
-- Because the bookmark is reset, the episode starts from the top the next time as well.
-
-### 6.5 Skip Guard
-
-On Apple's firmware, an accidental tap of `|<<` or `>>|` while walking jumps to a different episode and your position is gone. **Skip Guard** turns the short-press skip buttons into timed skips for spoken word.
-
-**Navigation:** `Settings → Podcast Skip`, then choose `Skip Back` and `Skip Forward`. Each has its own value: `Off`, `10s`, `15s`, `30s` or `60s` (default `Off` for both). The same two rows are on the spoken-word action sheet.
-
-| Press | With Skip Guard on |
-| --- | --- |
-| `\|<<` (short press) | Jumps back by your `Skip Back` interval. It never moves to the previous episode: near the start it simply goes to `0:00`. |
-| `>>\|` (short press) | Jumps forward by your `Skip Forward` interval. If less than that interval remains in the episode, it goes to the next item as usual. |
-| Press and hold `\|<<` / `>>\|` | Unchanged: normal rewind / fast-forward |
-
-- Applies to Podcasts and Audiobooks only. **Music track skipping is untouched.**
-- **Naming.** `Podcast Skip` is the on-screen name of this feature on the Settings list (`Settings → Podcast Skip`), and it applies to **both** Podcasts and Audiobooks.
-- Each direction is independent, so you can have `15s` back and `Off` forward.
-
----
-
-## Chapter 7: Clock, Sleep Timer, Alarms and Pomodoro
-
-### 7.1 Main Menu Clock Shortcuts
-
-Apple tucks the Sleep Timer and Alarm Clock inside `Extras → Clock`. You can pin them to the front of the Main Menu.
-
-**Navigation:** `Settings → Main Menu`. Switch the items you want `On` or `Off`.
-
-`Settings → Main Menu` is a single flat checklist of `On` / `Off` rows, not a set of nested `Music` and `Extras` submenus. Some rows are indented on screen only to show which group they belong to; every row switches independently. The 23 rows, in exact on-screen order:
-
-1. `Music`
-2. `Playlists`
-3. `Artists`
-4. `Albums`
-5. `Songs`
-6. `Podcasts`
-7. `Genres`
-8. `Composers`
-9. `Audiobooks`
-10. `Extras`
-11. `Clock`
-12. `Alarm Clock`
-13. `Sleep Timer`
-14. `Date & Time`
-15. `Pomodoro`
-16. `Contacts`
-17. `Calendar`
-18. `Notes`
-19. `Games`
-20. `Shuffle Songs`
-21. `Backlight`
-22. `Sleep`
-23. `Reset Main Menu` (an action row that asks you to confirm with `Cancel` or `Reset`, not an `On` / `Off` switch)
-
-- Pin `Sleep Timer`, `Alarm Clock`, `Date & Time` and `Pomodoro` and each one is a single click from the Main Menu.
-- `Reset Main Menu` restores the Main Menu layout only. It never changes your `Alarm Backlight` choice.
-- Without a shortcut, the same screens remain at `Extras → Clock`.
-
-### 7.2 End of Track Sleep Timer and Quick Access
-
-Apple's Sleep Timer only counts minutes. Falling asleep to an album means the music either stops mid-song or keeps playing all night. Pixo OS 1.4.1 Plus adds an `End of Track` choice.
-
-**Navigation:** `Extras → Clock → Sleep Timer` (or `Sleep Timer` on any action sheet, or your Main Menu shortcut).
-
-| Row | Meaning |
-| --- | --- |
-| `Off` | Timer disabled |
-| `End of Track` | **New.** Plays the current song or chapter to its natural end, then puts the iPod to sleep |
-| `15 Minutes` / `30 Minutes` / `60 Minutes` / `90 Minutes` / `120 Minutes` | Apple's timed options |
-
-- `End of Track` finishes the song **naturally**, even with `Repeat` set to `One` or `All`, so it never loops forever.
-- Play counts and bookmarks are saved normally before the iPod sleeps ([2.4](#24-smart-scrobble-play-counts)).
-- It **stays armed across manual skips**: skip to another song and the timer now waits for the end of that song.
-- Like Apple's timer, it returns to `Off` after it fires and whenever the iPod goes to sleep; choosing a timed option or `Off` replaces it.
-- Works together with gapless playback: the timer stops playback cleanly at the exact track boundary and never spills into the pre-buffered next track.
-
-### 7.3 Pomodoro Focus Timer
-
-The Pomodoro technique alternates focused work with short breaks. Apple's firmware has no such timer, so Pixo OS 1.4.1 Plus adds one that keeps running while you listen.
-
-**Navigation:** `Extras → Clock → Pomodoro` (or pin `Pomodoro` to the Main Menu, [7.1](#71-main-menu-clock-shortcuts)).
-
-The screen shows the phase name (`Focus` or `Break`), big clock digits counting down, and two rows:
-
-| Row | Behavior |
-| --- | --- |
-| `Start` | Starts the countdown; the row changes to `Pause` while running. Select again to pause. |
-| `Reset` | Cancels everything and returns to a stopped `Focus` at `25:00` |
-
-**Intervals**
-
-| Phase | Length |
-| --- | --- |
-| `Focus` | 25 minutes |
-| Short `Break` | 5 minutes (after the 1st, 2nd and 3rd focus) |
-| Long `Break` | 15 minutes (after the 4th focus) |
-
-A full four-focus cycle is 130 minutes, and the next phase begins automatically.
-
-- **Background operation.** Press MENU to leave the Pomodoro screen and keep listening or browsing; the countdown keeps running. Come back and the display catches up.
-- **Wake alerts.** At every phase change the iPod sounds the alarm pattern ([7.4](#74-alarm-enhancements-and-deep-sleep-wake-reliability)) and wakes from deep sleep if needed. After a long absence it sounds one alert, not a burst of missed ones.
-- **Clock changes.** If you change the date, time or time zone while Pomodoro runs, your remaining time is preserved.
-- **Restart.** A restart or empty-battery shutdown always begins stopped at `25:00`.
-
-### 7.4 Alarm Enhancements and Deep-Sleep Wake Reliability
-
-**Alarm Backlight.** On Apple's firmware, an alarm can go off without the screen lighting up if the LCD was already awake but its backlight had timed out. Use `Settings → Alarm Backlight` (`On` or `Off`, factory default `On`) to make sure the screen lights when an alarm fires.
-
-**Clearer alarm pattern.** The piezo alarm now sounds in paired pulses instead of one continuous tone. With `Alarm Backlight` `On`, the screen light pulses together with the pairs, so the alarm is easier to notice. Pomodoro alerts use the same pattern.
-
-**Deep-sleep wake reliability.** Scheduled alarms and Pomodoro phase changes wake the iPod from deep sleep, and the Pomodoro screen's on-screen timer recovers on its own if an update is ever missed, so the countdown never freezes.
-
----
-
-## Chapter 8: Battery, Reset Behavior and System Reliability
-
-### 8.1 Precision Battery Percentage (Header and About)
+### 6.1 Precision Battery Percentage (Header and About)
 
 Apple's battery icon only shows a fill level. Pixo OS 1.4.1 Plus can show a number.
 
@@ -679,7 +392,7 @@ Apple's battery icon only shows a fill level. Pixo OS 1.4.1 Plus can show a numb
 - **On battery:** `XX%` paired with a mini Pixo-styled battery icon. The percentage never bounces upward when backlight or drive load drops.
 - **Charging (`1%–99%`):** `XX%` paired with a lightning bolt across USB wall charger, computer USB, or FireWire power; it holds at `99%` during the final top-off.
 - **Charged (`100%`):** `100%` paired with a classic 2-prong power plug icon at the moment charging finishes.
-- **True 1% resolution:** the iPod smoothly interpolates live voltage along Apple's per-generation calibrated iPod mini Li-Ion discharge curve (1st Gen or 2nd Gen), with EMA smoothing, FireWire + USB power detection, and hard-drive spin-up blanking.
+- **True 1% resolution:** the iPod smoothly interpolates live voltage along Apple's calibrated iPod mini Li-Ion discharge curve, with EMA smoothing, FireWire + USB power detection, and hard-drive spin-up blanking.
 
 > [!NOTE]
 > **Why can it hold at `99%` with a `[Bolt]`?** Many modern 5 V USB wall bricks do not enumerate with the iPod, which keeps the Mini 2G's `LTC4055` charger in `100 mA` low-power mode (`HPWR` low) with a proportionally slowed termination timer. `99%` + `[Bolt]` then means the cell has reached its `4.20 V` float voltage and is waiting for the charger's `/CHRG` timer to end. Enumerated computer USB ports, `12 V` FireWire bricks, and Apple-style `D+/D-`-biased USB-A adapters assert high-power mode and move cleanly to `100%` + `[Plug]`.
@@ -691,16 +404,15 @@ Apple's battery icon only shows a fill level. Pixo OS 1.4.1 Plus can show a numb
 | `Settings → Battery %` is `Off` | **Shown** right below `Available` (with live 1% updates across battery and external power) |
 | `Settings → Battery %` is `On` | **Hidden automatically** across all power states, with no blank gap, because `XX%` plus the battery / lightning-bolt / power-plug icon is already visible in the top-right status bar |
 
-### 8.2 Reset All Settings Behavior
+### 6.2 Reset All Settings Behavior
 
 **Navigation:** `Settings → Reset All Settings`, then choose `Reset` (or `Cancel`).
 
-- Restores every setting to its factory default, including the new ones: `Artist Albums` returns to `Title`, `Alarm Backlight` to `On`, `Now Playing` to `3 Lines`, `Text Speed` to `Normal`, `Skip Back` and `Skip Forward` to `Off`, `EQ` to flat, `Audio Output` to `Off` / `Off` / `Center`, `Jack Mode` to `Pause`, `BT Adapter` to `Off` / `Off` (`Pin 18 (3.3V)` and `Wheel Vol`) and `Battery %` to `Off`.
-- **`Volume Limit` is intentionally preserved.** Your ear-protection ceiling is never lifted by a reset.
+- Restores every setting to its factory default, including the new ones: `Artist Albums` returns to `Title`, `Now Playing` to `3 Lines`, `Text Speed` to `Normal`, `EQ` to flat, `Battery %` to `Off`, and `Compilations`, `Hold Menu`, `On-The-Go` and every `Music Menu` row to `On`.
 - Your music, playlists, play counts and bookmarks are never touched.
 - `Reset Main Menu` is separate: it only restores the Main Menu layout.
 
-### 8.3 Under-the-Hood Display and Input Reliability
+### 6.3 Under-the-Hood Display and Input Reliability
 
 A few improvements work silently in the background.
 
@@ -711,9 +423,9 @@ A few improvements work silently in the background.
 
 ---
 
-## Chapter 9: Quick-Reference Appendix
+## Chapter 7: Quick-Reference Appendix
 
-### 9.1 Complete Button and Hold-Gesture Cheat Sheet
+### 7.1 Complete Button and Hold-Gesture Cheat Sheet
 
 | Context | Click Select | Hold Select | Click MENU | Hold MENU | Wheel | `\|<<` / `>>\|` | Play/Pause |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -721,83 +433,33 @@ A few improvements work silently in the background.
 | **Song row** | Play from here | `Options`: `Play Next`, `Play Last`, `Browse Album`, `Browse Artist`, `Add to On-The-Go` (`Remove from On-The-Go` instead on rows inside the On-The-Go playlist) | Back (or the one-step `Browse` return) | Main Menu | Scroll | — | Click: play / pause; hold: sleep |
 | **Album row** | Open album | `Options`: `Play Album Next`, `Play Album Last`, `Browse Artist`, `Add to On-The-Go` (albums never offer `Remove`) | Back (or the one-step `Browse` return) | Main Menu | Scroll | — | Click: play / pause; hold: sleep |
 | **Playlist row** (`Music → Playlists`) | Open playlist | `Options`: `Play Next`, `Play Last`, `Add to On-The-Go` (2-row `Play Next` / `Play Last` on a populated `On-The-Go`; ignored if empty) | Back | Main Menu | Scroll | — | Click: play / pause; hold: sleep |
-| **Music Now Playing** | Scrub / rating (Apple's behavior) | `Now Playing`: `Playing Queue`, `Browse Album`, `Browse Artist`, `Shuffle`, `Repeat`, `Sleep Timer`, `Add to On-The-Go` (`Remove from On-The-Go` when playing from the On-The-Go playlist itself) | Back | Main Menu | Volume | Short: previous / next; hold: rewind / fast-forward | Click: play / pause; hold: sleep |
-| **Podcast or Audiobook Now Playing** | Scrub (Apple's behavior) | `Now Playing`: `Playing Queue`, `Start Over`, `Browse Podcast` or `Browse Audiobooks`, `Repeat One`, `Skip Back`, `Skip Forward`, `Sleep Timer` (Audiobook also has `Audiobooks` speed) | Back | Main Menu | Volume | Short: timed skip when Skip Guard is on; hold: rewind / fast-forward | Click: play / pause; hold: sleep |
-| **Playing Queue** | Jump to the row (the playing row returns to Now Playing) | `Queue Options`: `Move to Play Next`, `Remove from Queue`, `Clear Upcoming` | Back to Now Playing | Main Menu | Scroll | — | Click: play / pause; hold: sleep |
+| **Music Now Playing** | Scrub / rating (Apple's behavior) | `Now Playing`: `Queue`, `Browse Album`, `Browse Artist`, `Shuffle`, `Repeat`, `Add to On-The-Go` (hidden while playing On-The-Go itself) | Back | Main Menu | Volume | Short: previous / next; hold: rewind / fast-forward | Click: play / pause; hold: sleep |
+| **Queue** | Jump to the row (the playing row returns to Now Playing) | `Queue Options`: `Move to Play Next`, `Remove from Queue`, `Clear Upcoming`, `Save to On-The-Go` | Back to Now Playing | Main Menu | Scroll | — | Click: play / pause; hold: sleep |
 
-### 9.2 Complete Settings Menu Map (25 Rows in Exact On-Screen Order)
+### 7.2 Complete Settings Menu Map (23 Rows in Exact On-Screen Order)
 
-| # | Row on screen | Options / values | Factory default | Chapter |
-| ---: | --- | --- | --- | --- |
-| 1 | `About` | Information screen: version `1.4.1 Plus`; live `Battery` row below `Available` (shown whenever `Battery %` is `Off`; hidden cleanly whenever `Battery %` is `On`) | — | [1.1](#11-what-is-pixo-os-141-plus), [8.1](#81-precision-battery-percentage-header-and-about) |
-| 2 | `Main Menu` | Switch Main Menu items on or off; `Reset Main Menu` | Apple layout | [7.1](#71-main-menu-clock-shortcuts) |
-| 3 | `Shuffle` | `Off`, `Songs`, `Albums` | `Off` | [2.3](#23-music-now-playing-action-menu) |
-| 4 | `Repeat` | `Off`, `One`, `All` | `Off` | [2.3](#23-music-now-playing-action-menu) |
-| 5 | `Volume Limit` | Slider; Select saves | No limit | [5.3](#53-hardware-volume-limit) |
-| 6 | `Artist Albums` | `Title`, `Year+`, `Year-` | `Title` | [4.2](#42-chronological-or-alphabetical-artist-discographies) |
-| 7 | `Backlight Timer` | `Off`, `2 Seconds`, `5 Seconds`, `10 Seconds`, `20 Seconds`, `Always On` | Apple's setting | — |
-| 8 | `Alarm Backlight` | `On`, `Off` | `On` | [7.4](#74-alarm-enhancements-and-deep-sleep-wake-reliability) |
-| 9 | `Now Playing` | `3 Lines`, `2 Lines` | `3 Lines` | [2.1](#21-three-line-now-playing-screen) |
-| 10 | `Text Speed` | `Normal`, `Slow`, `Fast`, `Faster`, `Off` | `Normal` | [1.3](#13-automatic-horizontal-text-scrolling) |
-| 11 | `Audiobooks` | `Slower`, `Normal`, `Faster` | `Normal` | [6.3](#63-spoken-word-action-menus) |
-| 12 | `Podcast Skip` | `Skip Back` and `Skip Forward`: `Off`, `10s`, `15s`, `30s`, `60s` | `Off` / `Off` | [6.5](#65-skip-guard) |
-| 13 | `EQ` | `Bass`, `Treble`, `Mode`, `Treble Freq`, `Reset Flat (0 dB)` | `Off` (flat) | [5.1](#51-shelving-equalizer-and-zero-clipping-protection) |
-| 14 | `Audio Output` | `IEM Curve`, `Mono Mix`, `Balance`, `Reset Default` | `Off` / `Off` / `Center` | [5.2](#52-audio-output-for-sensitive-in-ear-monitors-mono-mix-and-balance) |
-| 15 | `Sound Check` | `On`, `Off` | Apple's setting | [5.3](#53-hardware-volume-limit) |
-| 16 | `Jack Mode` | `Pause`, `Resume`, `Off` | `Pause` | [5.4](#54-headphone-jack-mode) |
-| 17 | `BT Adapter` **`[Experimental]`** | `Pin 18 (3.3V)` (`On`/`Off`), `Wheel Vol` (`On`/`Off`); summary `Off` / `3.3V` / `Vol` / `On` | `Off` / `Off` | [5.5](#55-30-pin-bluetooth-adapter-support-experimental) |
-| 18 | `Contrast` | Slider | Apple's setting | — |
-| 19 | `Battery %` | `On`, `Off` (`On` shows `XX%` paired with a battery / lightning-bolt / power-plug icon in the header and hides the duplicate `Battery` row in `About`) | `Off` | [8.1](#81-precision-battery-percentage-header-and-about) |
-| 20 | `Clicker` | `Off`, `Speaker`, `Headphones`, `Both` | Apple's setting | — |
-| 21 | `Date & Time` | `Set Time Zone`, `Set Date & Time`, `Time`, `Time in Title` | — | — |
-| 22 | `Contacts` | `Sort`, `Display` | Apple's setting | — |
-| 23 | `Language` | List of languages including `English`, `Español`, `Deutsch`, `Français`, and `Italiano` | — | [1.4](#14-language-support) |
-| 24 | `Legal` | Legal information | — | — |
-| 25 | `Reset All Settings` | `Cancel`, `Reset` | — | [8.2](#82-reset-all-settings-behavior) |
-
-### 9.3 Complete 40-Module Index (For Custom Firmware Builders)
-
-If you build your own firmware with the project's builder script, these are the 40 module flags of the default `--features` list, in order.
-
-| # | `--features` flag | Origin | Manual section | One-line summary |
-| ---: | --- | --- | --- | --- |
-| 1 | `album_view` | Community mod (miniwithAlbumV2-2G) | [2.1](#21-three-line-now-playing-screen) | Title, Artist and Album on three lines on Now Playing with live `Settings → Now Playing` (`3 Lines` / `2 Lines`) toggle |
-| 2 | `gapless` | Ported from ipod-enhanced (4G) | [2.2](#22-true-gapless-playback) | Sample-accurate gapless ALAC, AAC and LAME-tagged MP3 |
-| 3 | `menu_scroll` | Ported from ipod-enhanced (4G) | [1.3](#13-automatic-horizontal-text-scrolling) | 5-speed horizontal marquee scrolling (`Normal` / `Slow` / `Fast` / `Faster` / `Off`) on highlighted truncated menu rows via `Settings → Text Speed` |
-| 4 | `artists_comp` | Ported from ipod-enhanced (4G) | [4.3](#43-clean-artists-menu-compilation-filtering) | Hides compilation-only artists from the Artists list |
-| 5 | `hold_menu` | Ported from ipod-enhanced (4G) + Mini 2G ext. | [1.2](#12-click-wheel-and-long-press-gestures) | Hold MENU jumps instantly to the Main Menu (and toggles backlight when already there) |
-| 6 | `volume_limit` | Ported from ipod-enhanced (4G) + Mini 2G ext. | [5.3](#53-hardware-volume-limit) | Persistent hardware volume ceiling applied after Sound Check |
-| 7 | `perf_fixes` | Ported from ipod-enhanced (4G) | [8.3](#83-under-the-hood-display-and-input-reliability) | Wheel recovery, playlist cache speed-up and the 1.4.1 Plus version label |
-| 8 | `np_actions` | Ported from ipod-enhanced (4G) | [2.3](#23-music-now-playing-action-menu) | Hold-Select action menu on Music Now Playing |
-| 9 | `sleep_shortcut` | Ported from ipod-enhanced (4G) | [2.3](#23-music-now-playing-action-menu) | Sleep Timer row on action sheets |
-| 10 | `otg_actions` | Ported from ipod-enhanced (4G) | [3.4](#34-enhanced-on-the-go-playlist-tools-and-session-safety) | Context-aware Add to / Remove from On-The-Go |
-| 11 | `letters_scroll` | Ported from ipod-enhanced (4G) | [4.1](#41-accelerated-az-quick-scroll) | Fast-spin A–Z letter overlay with accent folding |
-| 12 | `disc_headings` | Ported from ipod-enhanced (4G) | [4.4](#44-multi-disc-album-separators) | Disc 1 / Disc 2 headings inside multi-disc albums |
-| 13 | `scroll_hotpaths` | Ported from ipod-enhanced (4G) | [8.3](#83-under-the-hood-display-and-input-reliability) | Lag-free index scanning for large lists |
-| 14 | `lcd_serialization` | Ported from ipod-enhanced (4G) | [8.3](#83-under-the-hood-display-and-input-reliability) | Tear-free LCD transactions across sleep, wake and alarms |
-| 15 | `timer_recovery` | Ported from ipod-enhanced (4G) | [7.4](#74-alarm-enhancements-and-deep-sleep-wake-reliability) | Recovers the on-screen timer and Pomodoro transitions |
-| 16 | `alarm_light` | Ported from ipod-enhanced (4G) | [7.4](#74-alarm-enhancements-and-deep-sleep-wake-reliability) | Alarm Backlight setting and reliable backlight on alarm wake |
-| 17 | `alarm_pattern` | Ported from ipod-enhanced (4G) | [7.4](#74-alarm-enhancements-and-deep-sleep-wake-reliability) | Paired multi-pulse alarm tone with synchronized light pulses |
-| 18 | `pomodoro` | Ported from ipod-enhanced (4G) | [7.3](#73-pomodoro-focus-timer) | 25/5/15-minute Pomodoro timer that runs in the background |
-| 19 | `clock_shortcuts` | Ported from ipod-enhanced (4G) | [7.1](#71-main-menu-clock-shortcuts) | Pin Sleep Timer, Alarm Clock, Date & Time and Pomodoro to the Main Menu |
-| 20 | `media_filter` | Original (1.4.1 Plus) | [6.1](#61-dedicated-spoken-word-library-separation) | Keeps Podcasts and Audiobooks out of music lists |
-| 21 | `media_actions` | Original (1.4.1 Plus) | [6.3](#63-spoken-word-action-menus) | Hold-Select action menus for Podcasts and Audiobooks |
-| 22 | `skip_guard` | Original (1.4.1 Plus) | [6.5](#65-skip-guard) | Timed Skip Back and Skip Forward for spoken word |
-| 23 | `about_battery` | Original (1.4.1 Plus) | [8.1](#81-precision-battery-percentage-header-and-about) | Live Battery percentage row in About |
-| 24 | `play_next` | Original (1.4.1 Plus) | [3.1](#31-queueing-individual-songs-play-next-and-play-last) | Play Next and Play Last on song rows |
-| 25 | `queue_actions` | Original (1.4.1 Plus) | [3.2](#32-queueing-full-albums-play-album-next-and-play-album-last) | Play Album Next and Play Album Last on album rows |
-| 26 | `browse_actions` | Original (1.4.1 Plus) | [4.5](#45-contextual-browse-album-and-browse-artist-with-a-menu-back-stack) | Browse Album and Browse Artist from songs and albums |
-| 27 | `header_battery` | Original (1.4.1 Plus) | [8.1](#81-precision-battery-percentage-header-and-about) | Live percentage in the status bar with anti-flicker filter |
-| 28 | `sleep_eot` | Original (1.4.1 Plus) | [7.2](#72-end-of-track-sleep-timer-and-quick-access) | End of Track sleep timer option |
-| 29 | `media_restart` | Original (1.4.1 Plus) | [6.4](#64-one-tap-start-over) | One-tap Start Over for spoken word |
-| 30 | `jack_resume` | Original (1.4.1 Plus) | [5.4](#54-headphone-jack-mode) | Jack Mode (`Pause`/`Resume`/`Off`), `60 ms`/`280 ms` debounce, scrub commit, GPIO self-heal |
-| 31 | `np_spoken_meta` | Original (1.4.1 Plus) | [6.2](#62-live-chapters-and-episode-release-dates-on-now-playing) | Podcast release dates and live Audiobook chapters on Now Playing |
-| 32 | `hw_tone` | Original (1.4.1 Plus) | [5.1](#51-shelving-equalizer-and-zero-clipping-protection) | Shelving Bass and Treble equalizer replacing Apple's EQ |
-| 33 | `artist_chrono` | Original (1.4.1 Plus) | [4.2](#42-chronological-or-alphabetical-artist-discographies) | Artist Albums sorted by Title, Year+, or Year- |
-| 34 | `browse_backstack` | Original (1.4.1 Plus) | [4.5](#45-contextual-browse-album-and-browse-artist-with-a-menu-back-stack) | MENU returns to your exact previous list and row |
-| 35 | `up_next` | Original (1.4.1 Plus) | [3.3](#33-the-live-playing-queue-screen) | Live Playing Queue screen with Queue Options |
-| 36 | `smart_scrobble` | Original (1.4.1 Plus) | [2.4](#24-smart-scrobble-play-counts) | Listening-based play counts |
-| 37 | `iem_audio` | Original (1.4.1 Plus) | [5.2](#52-audio-output-for-sensitive-in-ear-monitors-mono-mix-and-balance) | IEM Curve, Mono Mix and Balance |
-| 38 | `playlist_actions` | Original (1.4.1 Plus) | [3.5](#35-queueing-playlists-playlists-hold-select-menu) | Hold-Select `Options` action menu on playlists in `Music → Playlists` |
-| 39 | `bt_accessory` | Original (1.4.1 Plus) `[Experimental]` | [5.5](#55-30-pin-bluetooth-adapter-support-experimental) | 30-pin Bluetooth adapter Pin 18 `3.3V` (`0 µA` sleep) and digital `Wheel Vol` Line Out |
-| 40 | `i18n` | Original (1.4.1 Plus) | [1.4](#14-language-support) | Full `English`, `Español`, `Deutsch`, `Français`, and `Italiano` UI with English fallback |
+| # | Row on screen | Options / values | Factory default |
+| ---: | --- | --- | --- |
+| 1 | `About` | Information screen: version `1.4.1 Plus`; live `Battery` row (hidden while `Battery %` is `On`) | — |
+| 2 | `Main Menu` | Switch Main Menu items on or off, including `Compilations`, `Queue` and `Search`; `Reset Main Menu` | Apple's items; the three new ones `Off` |
+| 3 | `Music Menu` | Switch each row of the `Music` menu on or off | All `On` |
+| 4 | `Shuffle` | `Off`, `Songs`, `Albums` | `Off` |
+| 5 | `Repeat` | `Off`, `One`, `All` | `Off` |
+| 6 | `Artist Albums` | `Title`, `Year+`, `Year-` | `Title` |
+| 7 | `Compilations` | `On`, `Off` | `On` |
+| 8 | `Hold Menu` | `On` (Hold MENU jumps to the Main Menu), `Off` (Apple's backlight toggle) | `On` |
+| 9 | `On-The-Go` | `On`, `Off` (removes On-The-Go from the sheets and from `Playlists`) | `On` |
+| 10 | `Backlight Timer` | `Off`, `2 Seconds`, `5 Seconds`, `10 Seconds`, `20 Seconds`, `Always On` | Apple's setting |
+| 11 | `Now Playing` | `3 Lines`, `2 Lines` | `3 Lines` |
+| 12 | `Text Speed` | `Normal`, `Slow`, `Fast`, `Faster`, `Off` | `Normal` |
+| 13 | `Audiobooks` | `Slower`, `Normal`, `Faster` | `Normal` |
+| 14 | `EQ` | `Bass`, `Treble`, `Mode`, `Treble Freq`, `Reset Flat (0 dB)` | `Off` (flat) |
+| 15 | `Sound Check` | `On`, `Off` | Apple's setting |
+| 16 | `Contrast` | Slider | Apple's setting |
+| 17 | `Battery %` | `On`, `Off` | `Off` |
+| 18 | `Clicker` | `Off`, `Speaker`, `Headphones`, `Both` | Apple's setting |
+| 19 | `Date & Time` | `Set Time Zone`, `Set Date & Time`, `Time`, `Time in Title` | — |
+| 20 | `Contacts` | `Sort`, `Display` | Apple's setting |
+| 21 | `Language` | List of languages | — |
+| 22 | `Legal` | Legal information | — |
+| 23 | `Reset All Settings` | `Cancel`, `Reset` | — |

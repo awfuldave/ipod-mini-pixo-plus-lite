@@ -106,18 +106,12 @@ int gapless_lame_timing(struct track_timing *timing, const unsigned char *frame,
     if (count <= delay + padding)
         return 0;
     count -= delay + padding;
-    if (timing->delay || timing->samples_low || timing->samples_high || timing->padding) {
-        uint64_t database_count = ((uint64_t)timing->samples_high << 32) | timing->samples_low;
-        /* The pump skips the header separately. A sync record may count it
-         * in the delay, or (for CBR Info) in the playable length. */
-        int header_in_delay = timing->delay == delay + samples_per_frame && database_count == count;
-        int header_in_count = timing->delay == delay && database_count == count + samples_per_frame &&
-                              be32(frame + xing) == 0x496e666f; /* Info */
-        if (timing->padding != padding || !(header_in_delay || header_in_count))
-            return 0;
-    }
+    /* Verify LAME tag CRC-16 first so corrupt/partial iTunesDB mhit fields
+     * never discard a CRC-verified LAME header. */
     uint16_t expected_crc = ((uint16_t)lame[34] << 8) | lame[35];
     if (tag_crc(frame, tag + 34) != expected_crc)
+        return 0;
+    if (!delay && !padding)
         return 0;
     timing->delay = delay;
     timing->samples_low = (uint32_t)count;

@@ -129,11 +129,7 @@ void jack_resume_on_jack(u8 *ui, u32 inserted) {
     /* Headphone unplugged (norm == 0). */
     if (mode == 2u) {
         JP_PAUSED = 0u;
-#ifdef TARGET_MINI1G
-    } else {
-#else
     } else if ((CALL(FW_A_001056F4, u32 (*)(void))() >> 16) != 4u) {
-#endif
         if (ui && CALL(FW_A_0008DC80, u32 (*)(u8 *))(ui) != 0u) {
             if (BYTE(ui, 0x190Au) != 0u) {
                 CALL(FW_A_0002DDB8, void (*)(u8 *))(ui);
@@ -236,9 +232,9 @@ u32 jack_resume_set(u8 *settings, u32 tag, const u16 *value) {
     v = *value;
     if (v == 0x283Fu) {
         next = (cur < 2u) ? (cur + 1u) : 0u;
-    } else if (v == 0x61D5u) {
+    } else if (v == 0x61DDu) {
         next = 0u;
-    } else if (v == 0x61D6u) {
+    } else if (v == 0x61DEu) {
         next = 1u;
     } else if (v == 0x27A2u) {
         next = 2u;

@@ -44,13 +44,6 @@ extern void hw_tone_shelf1_ch(s16 *pcm, u32 frames, const ToneCoeffBank *bank, s
 extern void hw_tone_adaptive_ch(s16 *pcm, u32 frames, u32 k_lp1, u32 alpha_q14, s32 *lp_st);
 extern void hw_tone_adaptive_mono(s16 *pcm, u32 frames, u32 k_lp1, u32 alpha_q14, s32 *lp_st);
 
-#ifdef HW_TONE_WITH_IEM_AUDIO
-extern const u16 k_iem_hdb_q15[25];
-extern void iem_audio_process_pcm(u8 *queue, u32 bytes, u32 cfg);
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-extern void bt_acc_process_pcm(u8 *queue, u32 bytes, u32 lo_cfg);
-#endif
 
 /* 9 rates: 8000, 11025, 12000, 16000, 22050, 24000, 32000, 44100, 48000 Hz (292 B .rodata total). */
 static const u32 k_tan_bass[2][9] = {
@@ -217,26 +210,6 @@ static void hw_tone_synth_bank(ToneCoeffBank *out, u32 fs_idx, u32 b_raw, u32 t_
     out->flags = has_t | (has_b << 1) | (adap << 2) | (fs_idx << 4) | (alpha_max << 16);
 }
 
-#ifdef HW_TONE_WITH_IEM_AUDIO
-static void fold_bank_q15(ToneCoeffBank *b, u32 dig) {
-    if (dig != 0u) {
-        s64 q = (s64)k_iem_hdb_q15[(dig <= 24u) ? dig : 24u];
-        b->b0 = (s32)(((s64)b->b0 * q + 16384LL) >> 15);
-        b->b1 = (s32)(((s64)b->b1 * q + 16384LL) >> 15);
-        b->b2 = (s32)(((s64)b->b2 * q + 16384LL) >> 15);
-    }
-}
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-static void fold_scale_q15(ToneCoeffBank *b, u32 q15) {
-    if (q15 < 32768u) {
-        s64 q = (s64)q15;
-        b->b0 = (s32)(((s64)b->b0 * q + 16384LL) >> 15);
-        b->b1 = (s32)(((s64)b->b1 * q + 16384LL) >> 15);
-        b->b2 = (s32)(((s64)b->b2 * q + 16384LL) >> 15);
-    }
-}
-#endif
 
 void hw_tone_sync_prefs(u8 *prefs) {
     u32 b_raw = prefs ? (u32)prefs[0xB3Du] : 0u;
@@ -298,21 +271,7 @@ void hw_tone_process_pcm(u8 *queue, u32 bytes, u32 tone_cfg, u32 eff_iem_cfg) {
     const volatile ToneCoeffBank *src;
     ToneCoeffBank bank;
     s16 *pcm;
-#ifdef HW_TONE_WITH_BT_ACC
-    u32 bt_lo = ((eff_iem_cfg & 0x80000000u) != 0u) ? eff_iem_cfg : 0u;
-#ifdef HW_TONE_WITH_IEM_AUDIO
-    u32 iem_cfg = (bt_lo != 0u) ? 0u : eff_iem_cfg;
-#endif
-#elif defined(HW_TONE_WITH_IEM_AUDIO)
-    u32 iem_cfg = eff_iem_cfg;
-#endif
-#ifdef HW_TONE_WITH_IEM_AUDIO
-    u32 dig_l = iem_cfg & 0x1Fu;
-    u32 dig_r = (iem_cfg >> 8) & 0x1Fu;
-    u32 iem_mono = (iem_cfg >> 16) & 1u;
-#elif !defined(HW_TONE_WITH_BT_ACC)
     (void)eff_iem_cfg;
-#endif
 
     if (!queue || bytes < 4u || (bytes & 3u) != 0u)
         return;
@@ -327,14 +286,6 @@ void hw_tone_process_pcm(u8 *queue, u32 bytes, u32 tone_cfg, u32 eff_iem_cfg) {
 
     fs = WORD(queue, 0x8Cu);
     if (fs == 0u) {
-#ifdef HW_TONE_WITH_IEM_AUDIO
-        if (iem_cfg != 0u)
-            iem_audio_process_pcm(queue, bytes, iem_cfg);
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-        if (bt_lo != 0u)
-            bt_acc_process_pcm(queue, bytes, bt_lo);
-#endif
         return;
     }
 
@@ -351,48 +302,15 @@ void hw_tone_process_pcm(u8 *queue, u32 bytes, u32 tone_cfg, u32 eff_iem_cfg) {
 
     cfg2 = g_tone_cfg;
     if (cfg2 == 0u) {
-#ifdef HW_TONE_WITH_IEM_AUDIO
-        if (iem_cfg != 0u)
-            iem_audio_process_pcm(queue, bytes, iem_cfg);
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-        if (bt_lo != 0u)
-            bt_acc_process_pcm(queue, bytes, bt_lo);
-#endif
         return;
     }
     if (cfg2 != tone_cfg || ((bank.flags >> 4) & 0x0Fu) != fs_idx) {
         hw_tone_synth_bank(&bank, fs_idx, (cfg2 >> 8) & 0xFFu, (cfg2 >> 16) & 0xFFu);
     }
     if ((bank.flags & 7u) == 0u) {
-#ifdef HW_TONE_WITH_IEM_AUDIO
-        if (iem_cfg != 0u)
-            iem_audio_process_pcm(queue, bytes, iem_cfg);
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-        if (bt_lo != 0u)
-            bt_acc_process_pcm(queue, bytes, bt_lo);
-#endif
         return;
     }
 
-#ifdef HW_TONE_WITH_BT_ACC
-    if (bt_lo != 0u && (bt_lo & 0xFFFFu) == 0u) {
-        u32 idx;
-        for (idx = 0u; idx < 5u; ++idx) {
-            g_tone_state.st_l[idx] = 0;
-            g_tone_state.st_r[idx] = 0;
-        }
-        g_tone_state.lp_l[0] = 0;
-        g_tone_state.lp_l[1] = 0;
-        g_tone_state.lp_r[0] = 0;
-        g_tone_state.lp_r[1] = 0;
-        g_tone_state.p_env = 0u;
-        g_tone_state.alpha_cur = 0u;
-        bt_acc_process_pcm(queue, bytes, bt_lo);
-        return;
-    }
-#endif
 
     cur_seq = g_tone_reset_seq;
     prev_rm = g_tone_state.rate_mode;
@@ -419,45 +337,15 @@ void hw_tone_process_pcm(u8 *queue, u32 bytes, u32 tone_cfg, u32 eff_iem_cfg) {
     frames = bytes >> 2;
     pcm = (s16 *)pcm_addr;
     use_mono = (queue[0x94u] == 1u)
-#ifdef HW_TONE_WITH_IEM_AUDIO
-        || (iem_mono != 0u)
-#endif
         ? 1u : 0u;
 
     if (adap == 0u) {
-#ifdef HW_TONE_WITH_BT_ACC
-        if (bt_lo != 0u)
-            fold_scale_q15(&bank, bt_lo & 0xFFFFu);
-#endif
         if (use_mono) {
-#ifdef HW_TONE_WITH_IEM_AUDIO
-            if (dig_l == dig_r) {
-                fold_bank_q15(&bank, dig_l);
-                hw_tone_biquad_mono(pcm, frames, &bank, g_tone_state.st_l);
-            } else {
-                hw_tone_biquad_mono(pcm, frames, &bank, g_tone_state.st_l);
-                iem_audio_process_pcm(queue, bytes, iem_cfg & 0xFFFFu);
-            }
-#else
             hw_tone_biquad_mono(pcm, frames, &bank, g_tone_state.st_l);
-#endif
             mirror_lr_state(0u);
         } else {
-#ifdef HW_TONE_WITH_IEM_AUDIO
-            ToneCoeffBank bank_l = bank;
-            fold_bank_q15(&bank_l, dig_l);
-            hw_tone_biquad_ch(pcm, frames, &bank_l, g_tone_state.st_l);
-            if (dig_r == dig_l) {
-                hw_tone_biquad_ch(pcm + 1, frames, &bank_l, g_tone_state.st_r);
-            } else {
-                ToneCoeffBank bank_r = bank;
-                fold_bank_q15(&bank_r, dig_r);
-                hw_tone_biquad_ch(pcm + 1, frames, &bank_r, g_tone_state.st_r);
-            }
-#else
             hw_tone_biquad_ch(pcm, frames, &bank, g_tone_state.st_l);
             hw_tone_biquad_ch(pcm + 1, frames, &bank, g_tone_state.st_r);
-#endif
         }
         return;
     }
@@ -565,14 +453,6 @@ void hw_tone_process_pcm(u8 *queue, u32 bytes, u32 tone_cfg, u32 eff_iem_cfg) {
         g_tone_state.alpha_cur = alpha_cur;
         if (use_mono)
             mirror_lr_state(1u);
-#ifdef HW_TONE_WITH_IEM_AUDIO
-        if ((iem_cfg & 0x1F1Fu) != 0u)
-            iem_audio_process_pcm(queue, bytes, iem_cfg & 0xFFFFu);
-#endif
-#ifdef HW_TONE_WITH_BT_ACC
-        if (bt_lo != 0u)
-            bt_acc_process_pcm(queue, bytes, bt_lo);
-#endif
     }
 }
 
