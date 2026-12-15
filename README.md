@@ -15,6 +15,7 @@ Nearly all of the hard work here is the original project's. If you want everythi
 - **Music Menu editing:** `Settings → Music Menu` shows or hides each row of the Music menu. `Settings → Main Menu` gains Compilations, Queue and Search.
 - **Queue in the menus:** open the live queue from the Music menu or the Main Menu, not just from Now Playing.
 - **Queue a whole artist:** hold Select on an artist for `Play Artist Next`, `Play Artist Last` or `Add to On-The-Go`.
+- **Fixed A–Z scrolling:** the letter shown while you spin through `Artists` now matches the list. Names starting with an article in any language used to show the wrong letter: "La Femme" sits under L but showed F.
 - **Scrolling Now Playing lines:** long artist and album names scroll, as well as the title.
 - **On/Off settings** for Hold Menu and On-The-Go.
 - A fixed menu order, the same in the Main Menu and the Music menu.
